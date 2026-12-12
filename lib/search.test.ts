@@ -31,6 +31,10 @@ vi.mock("@/lib/ai/tasks", () => ({
 let igSpent = 0;
 vi.mock("@/lib/run-context", () => ({ creditsSoFar: () => igSpent }));
 
+// The saved clips have fixed dates, so the clock is fixed too: they would all leave the 90-day window one day. On this
+// date two of the user's own clips are already too old, and must still not be counted as found.
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-13T00:00:00Z") });
+
 process.env.USE_FIXTURES = "true";
 const { adapters } = await import("@/lib/adapters");
 const { feedPicks, orderSeeds, searchKeywords, secondStep } = await import("./search");

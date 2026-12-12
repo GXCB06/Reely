@@ -329,8 +329,11 @@ export async function searchKeywords(
     : Promise.resolve([] as string[]);
 
   // Dedupe across keywords: the first keyword that found a video keeps it.
+  // The user's own account (e.g. @accospro.app for AccOS Pro) is not something to learn from: leave it out quietly,
+  // before anything is counted.
   const seen = new Set<string>();
   const all = (await Promise.all(jobs)).flat().filter((v) => {
+    if (opts.product && isOwnAccount(v.creatorHandle, opts.product.name)) return false;
     const key = `${v.platform}:${v.platformVideoId}`;
     return !seen.has(key) && seen.add(key);
   });
@@ -357,19 +360,11 @@ export async function searchKeywords(
     }
     return !reason;
   });
-  // The user's own account (e.g. @accospro.app for AccOS Pro) is not something to learn from: leave it out quietly.
-  const own = opts.product ? clean.filter((v) => isOwnAccount(v.creatorHandle, opts.product!.name)) : [];
-  if (own.length) {
-    own.forEach((v) => statOf(v.platform).found--);
-    clean.splice(0, clean.length, ...clean.filter((v) => !own.includes(v)));
-  }
   // Clips the user marked 👎 for this product never come back.
   const disliked = opts.feedback?.disliked;
   if (disliked?.size) clean.splice(0, clean.length, ...clean.filter((v) => !disliked.has(clipKey(v))));
-  // The pool stored for replays: everything found except the user's own account and 👎 clips (never results anyway).
-  const candidatePool = all.filter(
-    (v) => !(opts.product && isOwnAccount(v.creatorHandle, opts.product.name)) && !disliked?.has(clipKey(v)),
-  );
+  // The pool stored for replays: everything found except 👎 clips (never results anyway).
+  const candidatePool = all.filter((v) => !disliked?.has(clipKey(v)));
   // AI relevance check before any paid baseline lookups, so off-topic creators cost nothing.
   // Score 1 ("same audience, not the product") only fills in when there are few clearly on-topic videos.
   // The ACCOUNTS behind the clips are rated at the same time (from a few of their captions: this run's plus posts
