@@ -182,6 +182,19 @@ export async function tiktokSoundVideos(soundId: string): Promise<NormalizedVide
   return (data?.aweme_list ?? []).map(toVideo);
 }
 
+/**
+ * TikTok's own trending feed as seen from Thailand (1 credit). The region only sets where the request comes from, so
+ * clips from other countries are in it too.
+ */
+export async function tiktokTrendingFeed(): Promise<NormalizedVideo[]> {
+  type Res = { aweme_list?: Aweme[] };
+  const data = fixturesEnabled()
+    ? await readFixture<Res>("tiktok-song-videos")
+    : await call<Res>("/v1/tiktok/get-trending-feed", { region: "TH" });
+  // Photo carousels have no video to play.
+  return (data?.aweme_list ?? []).filter((a) => a.aweme_id && !(a as { image_post_info?: unknown }).image_post_info).map(toVideo);
+}
+
 /** One video from its link (1 credit), for "paste a clip link". Short vm.tiktok.com links work too. */
 export async function tiktokVideo(url: string): Promise<NormalizedVideo | null> {
   if (fixturesEnabled()) {

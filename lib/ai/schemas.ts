@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HOOK_TYPES, POST_FORMATS } from "@/lib/account-analysis";
+import { FEED_TOPICS } from "@/lib/feed";
 import { GOALS } from "@/lib/goals";
 
 export const MAX_KEYWORDS = 5;
@@ -270,6 +271,19 @@ export type RunSummary = Omit<z.infer<typeof runSummarySchema>, "patterns"> & {
   ideas?: { videoId: number; idea: string }[];
   source: "ai" | "sample";
 };
+
+/** Feed: which trending clips a small business can borrow from, and how (both languages: the feed is shared). */
+export const feedSchema = z.object({
+  clips: z.array(
+    z.object({
+      i: z.number().int().min(0),
+      fit: z.number().int().min(0).max(2).describe("2 easy to borrow for marketing, 1 possible, 0 no use or wrong tab"),
+      topic: z.enum(FEED_TOPICS),
+      th: z.string().describe("Thai, max 18 words: how a marketer can borrow this clip's idea. Empty when fit is 0"),
+      en: z.string().describe("The same line in English, max 16 words. Empty when fit is 0"),
+    }),
+  ),
+});
 
 /** Today page: 3-5 "post this today" ideas picked from new breakouts. */
 export const todaySchema = z.object({

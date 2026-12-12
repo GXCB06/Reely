@@ -31,7 +31,13 @@ results before paid lookups; labels need real views (10K+ for Breakout); results
 3-5 "formulas that worked" (hook, why, idea for the user's product, example videos); "Show all" keeps the
 full filterable grid. TikTok is the default platform (only one with saves and shares).
 
-**Today page (`/app/today`):** the daily reason to come back. Built on the first visit of the day from
+**Feed (`/app/today`, v0.4):** replaces the Today page. Today's ideas (below) are a row on top; under it three tabs:
+*Trending* (clips any marketer can borrow from), *AI clips* (made with AI, or how to make them) and *My products* (hits
+already found for the user's products, all together or one by one, plus tracked accounts' hits). Trending and AI clips are
+shared by everyone, refreshed once a day, filtered by use (selling, reviews, stories, how-to, trends), and each clip says
+how to use its idea. Cost: CLAUDE.md rule 24.
+
+**Today's ideas (top of the feed):** the daily reason to come back. Built on the first visit of the day from
 tracked accounts and up to 2 followed topics ("Follow this topic daily" on a research), last 7 days only,
 skipping videos suggested in the last 14 days → 3-5 "post this today" ideas with a hook and an angle for
 the user's product. Saved in `daily_digests`, so reopening costs nothing.
@@ -73,6 +79,7 @@ All routes live under `/[locale]` (`th` default, `en`).
 |---|---|---|
 | Sign in | `/login` | Email magic link (Supabase) |
 | Home (chat) | `/app` | "What are you building?" composer: text, link (read server-side), image (read by Gemini), region chips, platform chips → Reely's understanding + editable keywords → run. `?q=&region=&go=1` pre-fills and sends |
+| Feed | `/app/today` | Today's ideas, then tabs: trending, AI clips, my products (v0.4) |
 | Product profile | `/app/product` | Name, link, description, audience, language |
 | New research | `/app/research/new` | Redirects to the chat Home |
 | Research results | `/app/research/[id]` | Chat thread (the user's message, Reely's reply + keywords with region icons), then the outlier grid (thumbnail, views, followers, date, both scores, platform icon), filters, sort |

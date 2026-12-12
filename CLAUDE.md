@@ -60,6 +60,7 @@ lib/canvas.ts                 # Content Canvas formats, inputs, copy text (pure)
 lib/canvas-board.ts           # Canvas board view (Steps | Board): format nodes with their own clips, layout (pure); React Flow (@xyflow/react) in app/[locale]/app/canvas/[id]/board-view.tsx
 lib/did-it-work.ts            # "Did it work?": match a canvas version to the post made from it, its result vs the channel's usual (pure)
 lib/today.ts                  # Today page: new breakouts (7 days) from tracked accounts + followed topics → 3-5 ideas
+lib/feed.ts                   # the feed (/app/today): tabs, search phrases, picking rules, build steps (pure); data in lib/feed-data.ts, built by app/api/feed
 lib/formats.ts                # format explorer: same sound + format search → topics, sounds, stage (lib/format-stats.ts)
 lib/search-settings.ts        # time window, minimum views, caption language (shared by client and server)
 lib/thumbs.ts                 # copies covers to the public `thumbs` storage bucket (vendor links expire in 5-23 h)
@@ -183,6 +184,13 @@ The app only talks to adapters (via `lib/adapters/index.ts`), never to vendor AP
     The same tap tags every post with a format and hook type (`tagPosts`, one more AI call, `own_accounts.post_tags`) for
     the "What works for you" charts. `saveCreator` writes one `creator_snapshots` row per creator per day (growth history,
     no credits). The comparison with tracked accounts reads the cache only.
+
+24. The feed (`/app/today`, v0.4 round 1): the "trending" and "ai" tabs are shared by everyone and built at most once per
+    Thai day each, only when someone opens that tab (`trend_feeds`, `buildTrendFeed`): 8 credits for trending (7 TikTok
+    searches + `/v1/tiktok/get-trending-feed`), 6 for AI clips, YouTube free. The row is claimed before paying, so two
+    visitors never pay twice; an empty day is tried 3 times at most; a failed AI step is retried without new credits. Then
+    up to 4 AI calls (`rateFeed`) pick the clips and write one "how to use it" line in Thai and English. No usual-views
+    lookups. The "my products" tab reads stored results and tracked accounts only (no credits, no AI).
 
 ## Security rules
 

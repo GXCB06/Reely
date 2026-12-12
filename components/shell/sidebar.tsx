@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, CalendarDays, ChevronUp, Languages, Layers, LayoutTemplate, LogOut, Menu, Package, Radar, Sun, TrendingUp, UserRound, X } from "lucide-react";
+import { Bookmark, CalendarDays, ChevronUp, Flame, Languages, Layers, LayoutTemplate, LogOut, Menu, Package, Radar, TrendingUp, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { Mascot } from "@/components/mascot";
 import { useLocale, useTranslations } from "next-intl";
@@ -11,7 +11,7 @@ import { RecentItem, type RecentRun } from "./recent-item";
 export type { RecentRun };
 
 const NAV = [
-  { href: "/app/today", key: "today", icon: Sun },
+  { href: "/app/today", key: "today", icon: Flame },
   { href: "/app/plan", key: "plan", icon: CalendarDays },
   { href: "/app/canvas", key: "canvas", icon: LayoutTemplate },
   { href: "/app/me", key: "me", icon: TrendingUp },

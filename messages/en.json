@@ -23,7 +23,7 @@
     "deleted": "Chat deleted",
     "actionFailed": "That didn’t work. Try again.",
     "pinned": "Pinned",
-    "today": "Today",
+    "today": "Feed",
     "formats": "Formats",
     "products": "My products",
     "openMenu": "Open menu",
@@ -664,29 +664,24 @@
   },
   "today": {
     "title": "What to post today",
-    "subtitle": "New breakouts from the last 7 days, from accounts and topics you follow, turned into ideas for your product.",
     "sources": "From {tracked} tracked accounts · {topics} followed topics ·",
     "manageTracking": "Manage",
-    "emptyTitle": "Follow something first",
-    "emptyHint": "Today checks the competitors you track and the research topics you follow for new breakout videos every day.",
+    "emptyTitle": "Want daily ideas from your competitors?",
+    "emptyHint": "Track a competitor and this spot turns their new hits into ideas for your product every day.",
     "emptyTrack": "Track a competitor",
-    "emptyFollow": "Start a research, then press “Follow this topic daily”",
     "building": "Checking what broke out this week…",
     "stepAccounts": "Checking {n} tracked accounts",
     "stepTopics": "Searching {n} followed topics (last 7 days)",
     "stepIdeas": "Picking ideas for your product",
     "buildingHint": "Only the first visit each day takes this long. Then it’s saved for today.",
     "failed": "Today’s ideas couldn’t be built. Try again later.",
-    "quietTitle": "Nothing new broke out this week",
     "quietHint": "No new breakouts from your accounts and topics in the last 7 days. Check back tomorrow, or track one more competitor.",
-    "ideaN": "Idea {n}",
     "fromTracked": "from {who}, who you track",
     "fromTopic": "from your topic “{topic}”",
     "hook": "Hook:",
     "forProduct": "For {product}:",
     "yourVersion": "Your version:",
-    "writeScript": "Write my script",
-    "footer": "Picked from {n} new breakouts. Updates once a day, the first time you open this page."
+    "writeScript": "Write my script"
   },
   "format": {
     "back": "Back to the video",
@@ -913,7 +908,7 @@
     "saved": "Back to Saved",
     "tracking": "Back to Tracking",
     "plan": "Back to the 7-day plan",
-    "today": "Back to Today",
+    "today": "Back to feed",
     "other": "Back",
     "research": "Go to the research",
     "home": "Home"
@@ -1478,5 +1473,39 @@
       "no": "No",
       "failed": "Couldn't link it. Try again."
     }
+  },
+  "feed": {
+    "title": "Feed",
+    "subtitle": "Clips taking off right now, and how to use each idea for your business.",
+    "tabsLabel": "Choose a feed",
+    "topicsLabel": "Filter by use",
+    "productsLabel": "Choose a product",
+    "all": "All",
+    "allProducts": "All products",
+    "tab": {
+      "trending": "Trending",
+      "ai": "AI clips",
+      "products": "My products"
+    },
+    "topic": {
+      "selling": "Selling",
+      "review": "Reviews",
+      "story": "Stories",
+      "howto": "How-to",
+      "trend": "Trends & memes"
+    },
+    "use": "Use it:",
+    "foundFor": "Found for {product}",
+    "fromAccount": "From @{handle}, who you track",
+    "building": "Finding today’s trending clips. This takes less than a minute.",
+    "updating": "Updating today’s clips. You can browse the last ones meanwhile.",
+    "failed": "The feed couldn’t be updated.",
+    "retry": "Try again",
+    "empty": "No clips to show today. Check back tomorrow.",
+    "productsEmpty": "No hits for this in the last 90 days. Run a new research to find the latest clips.",
+    "lastSearched": "Last research {when}",
+    "searchAgain": "New research",
+    "footer": "Updated once a day from TikTok and YouTube Shorts",
+    "footerOlder": "Clips from {day}"
   }
 }
