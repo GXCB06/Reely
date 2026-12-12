@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, Clapperboard, ExternalLink } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { OutlierCard } from "@/components/outlier-card";
 import { UntrackButton } from "@/components/tracking/untrack-button";
@@ -96,6 +96,14 @@ export async function AccountRow({ id, platform, handle }: { id: string; platfor
           <p className="mb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{t("postsPerMonth")}</p>
           <MonthBars data={stats.postsPerMonth} />
         </div>
+        {strip.length > 0 && (
+          <Link
+            href={`${detailHref}#recipe`}
+            className="flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            <Clapperboard className="size-4" /> {t("makeLikeThis")}
+          </Link>
+        )}
         <p className="text-[11px] text-muted-foreground">
           {stats.fetchedAt
             ? t("updated", { when: format.relativeTime(new Date(stats.fetchedAt)) })

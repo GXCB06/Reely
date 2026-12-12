@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { recordEvent } from "@/lib/event-log";
 import { parseHandle } from "@/lib/handles";
-import { MAX_CLIPS, NOTE_MAX } from "@/lib/canvas";
+import { MAX_CLIPS } from "@/lib/canvas";
+import { canvasFromIdea } from "@/lib/canvas-data";
 import type { StoredAudit } from "@/lib/channel-audit";
 import { addOwnAccount, analyseChannel } from "@/lib/own-accounts";
 import { createClient } from "@/lib/supabase/server";
@@ -55,16 +56,11 @@ export async function ideaToCanvasAction(platformName: string, handle: string, i
   const { data: own } = await supabase.from("own_accounts").select("product_id, audit").eq("platform", parsed.data.platform).eq("handle", parsed.data.handle).maybeSingle();
   const idea = (own?.audit as StoredAudit | null)?.ideas[parsed.data.index];
   if (!own || !idea) return { ok: false as const };
-  const note = [idea.title, idea.hook, idea.angle].filter(Boolean).join("\n").slice(0, NOTE_MAX);
-  const { data: canvas, error } = await supabase
-    .from("canvases")
-    .insert({ product_id: own.product_id, title: idea.title.slice(0, 80), inputs: { clips: idea.videoIds.slice(0, MAX_CLIPS), note, link: null } })
-    .select("id")
-    .single();
-  if (error || !canvas) return { ok: false as const };
+  const id = await canvasFromIdea(supabase, own.product_id as string, idea);
+  if (!id) return { ok: false as const };
   await recordEvent(supabase, { name: "idea_to_canvas", source: "other", props: { clips: Math.min(idea.videoIds.length, MAX_CLIPS) } });
   revalidatePath("/[locale]/app/canvas", "layout");
-  return { ok: true as const, id: canvas.id as string };
+  return { ok: true as const, id };
 }
 
 /** Removes a channel from the user's list (its posts stay in the shared cache, like any looked-up creator). */

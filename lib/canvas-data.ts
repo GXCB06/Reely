@@ -1,9 +1,9 @@
 import "server-only";
 import type { HookBreakdown } from "@/lib/ai/schemas";
 import type { CanvasRef } from "@/lib/ai/tasks";
-import type { StoredAudit } from "@/lib/channel-audit";
+import type { AuditIdea, StoredAudit } from "@/lib/channel-audit";
 import { type PostResult, postResult } from "@/lib/did-it-work";
-import { type CanvasContent, type CanvasFormat, type CanvasInputs, parseInputs } from "@/lib/canvas";
+import { type CanvasContent, type CanvasFormat, type CanvasInputs, MAX_CLIPS, NOTE_MAX, parseInputs } from "@/lib/canvas";
 import type { VideoRow } from "@/lib/db-mappers";
 import { type Goal, isGoal } from "@/lib/goals";
 import { usualScore, usualViewsExcluding } from "@/lib/scoring";
@@ -221,6 +221,17 @@ export async function canvasRefs(supabase: Supabase, clips: CanvasClip[], lang: 
       spoken: spoken || null,
     };
   });
+}
+
+/** A new canvas from an idea: its clips as references and the idea itself as the note. Null when it can't be saved. */
+export async function canvasFromIdea(supabase: Supabase, productId: string, idea: AuditIdea): Promise<string | null> {
+  const note = [idea.title, idea.hook, idea.angle].filter(Boolean).join("\n").slice(0, NOTE_MAX);
+  const { data } = await supabase
+    .from("canvases")
+    .insert({ product_id: productId, title: idea.title.slice(0, 80), inputs: { clips: idea.videoIds.slice(0, MAX_CLIPS), note, link: null } })
+    .select("id")
+    .single();
+  return (data?.id as string | undefined) ?? null;
 }
 
 /** Clips to pick from: the best of the product's latest researches, and the user's saved clips (newest first). */

@@ -609,7 +609,33 @@
     "failures": "Failed sends, last 7 days: {n} (plan {plan} · research {research} · Ask Reely {ask})",
     "evalLink": "Search relevance test set (owners only)"
   },
+  "recipe": {
+    "title": "Make clips like this channel",
+    "hint": "Reely reads this channel's latest posts, shows what makes its hits work, then writes 5 ideas for your product. No credits.",
+    "make": "Show what works + 5 ideas",
+    "makeAgain": "Make again from the latest posts",
+    "making": "Reading this channel…",
+    "failed": "That didn’t work. Try again.",
+    "noPosts": "Too few posts from this channel yet. Open the Tracking page first to load its latest posts.",
+    "noProduct": "Add a product first, so the ideas fit what you sell.",
+    "addProduct": "Add a product",
+    "productLabel": "Ideas for product",
+    "madeAt": "Made {when} · {posts} posts read, {hits} of them hits",
+    "lengthBoth": "Hits run about {hits} seconds, other posts about {others}",
+    "lengthHits": "Hits run about {hits} seconds",
+    "ideasTitle": "{n} ideas for {product}",
+    "openInCanvas": "Open in canvas",
+    "kind": {
+      "topic": "What it talks about",
+      "hook": "How it opens",
+      "format": "How it tells it",
+      "look": "How it looks",
+      "cta": "What it asks viewers to do",
+      "length": "Length"
+    }
+  },
   "tracking": {
+    "makeLikeThis": "Make clips like this",
     "title": "Competitor tracking",
     "subtitle": "Follow competitors and creators. Reely checks their latest posts when you open this page and highlights the ones beating their usual views. Track straight from the suggestions below, no links to copy.",
     "placeholder": "@handle or profile link",
@@ -1484,7 +1510,7 @@
     "allProducts": "All products",
     "tab": {
       "trending": "Trending",
-      "ai": "AI clips",
+      "ai": "AI styles",
       "products": "My products"
     },
     "topic": {
@@ -1492,7 +1518,13 @@
       "review": "Reviews",
       "story": "Stories",
       "howto": "How-to",
-      "trend": "Trends & memes"
+      "trend": "Trends & memes",
+      "blocks3d": "Blocky 3D",
+      "drawn": "Cartoon / stickman",
+      "map": "Maps / history",
+      "simulation": "3D simulation",
+      "graphic": "Graphics / collage",
+      "ad": "AI ads"
     },
     "use": "Use it:",
     "foundFor": "Found for {product}",

@@ -56,6 +56,7 @@ lib/export.ts                 # research export: CSV (Excel), Markdown (for Clau
 lib/embed.ts                  # official TikTok / YouTube / Instagram embed players (components/clip-player.tsx: hover preview + in-app player)
 lib/plan.ts                   # 7-day plan per product (content_plans): 👍 + saved + latest research's best clips → one AI call
 lib/account-analysis.ts       # My channels maths (pure): snapshot, hit rate, posting pattern, monthly usual; data in lib/own-accounts.ts, pages app/[locale]/app/me
+lib/channel-recipe.ts         # "Make clips like this channel": what works on a tracked account → 5 ideas (pure); data in lib/channel-recipe-data.ts
 lib/canvas.ts                 # Content Canvas formats, inputs, copy text (pure); data in lib/canvas-data.ts, prompt `canvasPrompt` / `writeCanvas` in lib/ai/tasks.ts, pages app/[locale]/app/canvas
 lib/canvas-board.ts           # Canvas board view (Steps | Board): format nodes with their own clips, layout (pure); React Flow (@xyflow/react) in app/[locale]/app/canvas/[id]/board-view.tsx
 lib/did-it-work.ts            # "Did it work?": match a canvas version to the post made from it, its result vs the channel's usual (pure)
@@ -187,11 +188,18 @@ The app only talks to adapters (via `lib/adapters/index.ts`), never to vendor AP
 
 24. The feed (`/app/today`, v0.4 round 1): the "trending" and "ai" tabs are shared by everyone and built at most once per
     Thai day each, only when someone opens that tab (`trend_feeds`, `buildTrendFeed`): 8 credits for trending (7 TikTok
-    searches + `/v1/tiktok/get-trending-feed`), 6 for AI clips, YouTube free. The row is claimed before paying, so two
+    searches + `/v1/tiktok/get-trending-feed`), 6 for AI styles, YouTube free. The row is claimed before paying, so two
     visitors never pay twice; an empty day is tried 3 times at most; a failed AI step is retried without new credits. Then
     up to 4 AI calls (`rateFeed`) pick the clips and write one "how to use it" line in Thai and English. No usual-views
     lookups. At least 60% of the places go to Thai clips (which need 5K views, others 20K) and no topic takes more than
-    half, when there are enough. The "my products" tab reads stored results and tracked accounts only (no credits, no AI).
+    half, when there are enough. The "ai" tab shows **visual styles people make without a camera** (blocky 3D stories,
+    stickmen, maps, 3D simulations, graphics, AI product ads: `FEED_TOPICS.ai`), not AI news or tool tutorials: its searches
+    name the styles, it looks back 30 days, the AI also sees the covers and titles each clip "topic · style", and no style
+    takes more than a third. The "my products" tab reads stored results and tracked accounts only (no credits, no AI).
+25. "Make clips like this channel" (`ChannelRecipe` on a tracked account's page, v0.4 round 2): one AI call, no credits,
+    over the account's cached posts (40 at most, 8 covers) for one product, only when the button is pressed. Kept in
+    `channel_recipes` until the account has newer posts. Every point and idea cites hits (`orderForRecipe` labels only those, `resolveRecipe` drops the rest);
+    the typical length is measured, not written by the AI. Ideas borrow habits, never the channel's words or footage.
 
 ## Security rules
 

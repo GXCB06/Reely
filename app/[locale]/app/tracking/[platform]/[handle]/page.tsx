@@ -1,12 +1,18 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { OutlierCard } from "@/components/outlier-card";
 import { KpiTiles, MonthBars, profileUrl } from "@/components/tracking/account-row";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { loadAccount } from "@/lib/tracking";
+import { ChannelRecipe } from "./recipe";
 
-export default async function AccountPage({ params }: PageProps<"/[locale]/app/tracking/[platform]/[handle]">) {
+/** "Make clips like this channel" runs on this page and waits for the AI (up to 60 s). */
+export const maxDuration = 90;
+
+export default async function AccountPage({ params, searchParams }: PageProps<"/[locale]/app/tracking/[platform]/[handle]">) {
   const { locale, platform, handle: rawHandle } = await params;
   setRequestLocale(locale);
   if (platform !== "tiktok" && platform !== "youtube" && platform !== "instagram") notFound();
@@ -14,6 +20,7 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/app/t
   const t = await getTranslations("tracking");
   const format = await getFormatter();
   const stats = await loadAccount(platform, handle);
+  const { product } = await searchParams;
 
   return (
     <div>
@@ -45,6 +52,18 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/app/t
           </div>
         </div>
       </header>
+
+      <div className="px-4 pb-10 md:px-10">
+        <Suspense fallback={<Skeleton className="h-40 rounded-3xl" />}>
+          <ChannelRecipe
+            platform={platform}
+            handle={handle}
+            productId={typeof product === "string" ? product : null}
+            fetchedAt={stats.fetchedAt}
+            posts={stats.videos.length}
+          />
+        </Suspense>
+      </div>
 
       <section className="px-4 md:px-10 pb-16">
         <h2 className="mb-4 font-heading text-lg font-bold">{t("allPosts")}</h2>

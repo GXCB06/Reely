@@ -23,6 +23,8 @@ export const EVENT_NAMES = [
   "own_account_add",
   "channel_audit",
   "idea_to_canvas",
+  // "Make clips like this channel" on a tracked account (props: platform, fresh, ideas).
+  "channel_recipe",
   // "Did it work?": a canvas version linked to the post made from it (props: pasted link or picked).
   "post_linked",
 ] as const;

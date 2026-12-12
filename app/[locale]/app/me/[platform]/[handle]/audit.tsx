@@ -1,7 +1,6 @@
 import { Lightbulb, Sparkles } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Thumb } from "@/components/thumb";
-import { Link } from "@/i18n/navigation";
+import { CitedClips } from "@/components/cited-clips";
 import { type CanvasClip, clipCards } from "@/lib/canvas-data";
 import type { AuditPoint, StoredAudit } from "@/lib/channel-audit";
 import type { createClient } from "@/lib/supabase/server";
@@ -45,7 +44,7 @@ export async function ChannelAudit({ supabase, platform, handle, fetchedAt, now 
         {list.map((p, i) => (
           <li key={i} className="space-y-1.5 text-sm">
             <p>{p.point}</p>
-            <Cited clips={cited(p.videoIds)} />
+            <CitedClips clips={cited(p.videoIds)} />
           </li>
         ))}
       </ul>
@@ -83,28 +82,12 @@ export async function ChannelAudit({ supabase, platform, handle, fetchedAt, now 
               <p className="font-medium">“{idea.hook}”</p>
               <p className="text-muted-foreground">{idea.angle}</p>
               <p className="text-xs text-muted-foreground">{idea.why}</p>
-              <Cited clips={cited(idea.videoIds)} />
+              <CitedClips clips={cited(idea.videoIds)} />
               <IdeaToCanvas platform={platform} handle={handle} index={i} />
             </article>
           ))}
         </div>
       </div>
     </section>
-  );
-}
-
-/** The posts or clips a point comes from, as small covers linking to each clip's page. */
-function Cited({ clips }: { clips: CanvasClip[] }) {
-  if (!clips.length) return null;
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {clips.map((c) => (
-        <Link key={c.id} href={`/app/video/${c.id}`} title={`@${c.handle}: ${c.caption.slice(0, 80)}`} className="block w-9 overflow-hidden rounded-md ring-1 ring-border">
-          <span className="block aspect-[9/16]">
-            <Thumb src={c.thumbnailUrl} videoId={c.id} className="h-full w-full object-cover" />
-          </span>
-        </Link>
-      ))}
-    </div>
   );
 }

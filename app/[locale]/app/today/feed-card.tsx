@@ -11,14 +11,14 @@ import { formatMultiplier } from "@/lib/scoring";
 import type { ScoredVideo } from "@/lib/search";
 
 /** One clip in the feed: a tall cover with the caption on it, and one line on how to borrow the idea (or where it is from). */
-export async function FeedCard({ video, saved, tag, use, from }: { video: ScoredVideo; saved: boolean; tag?: string; use?: string; from?: string }) {
+export async function FeedCard({ video, saved, tag, title: name, use, from }: { video: ScoredVideo; saved: boolean; tag?: string; title?: string; use?: string; from?: string }) {
   const t = await getTranslations("feed");
   const ts = await getTranslations("search");
   const tl = await getTranslations("labels");
   const format = await getFormatter();
   const compact = (n: number) => format.number(n, { notation: "compact", maximumFractionDigits: 1 });
   const multiplier = video.usual ?? video.reach;
-  const title = (video.caption.split(/\n|#/)[0] || video.caption).trim();
+  const title = name || (video.caption.split(/\n|#/)[0] || video.caption).trim();
 
   return (
     <article className="flex flex-col rounded-2xl border bg-card shadow-sm transition hover:shadow-md">

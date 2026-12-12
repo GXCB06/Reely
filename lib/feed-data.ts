@@ -6,7 +6,7 @@ import type { NormalizedVideo, Platform } from "@/lib/adapters/types";
 import { rateFeed } from "@/lib/ai/tasks";
 import { saveVideos } from "@/lib/cache";
 import { type ResultRow, type VideoRow, videoFromResultRow, videoFromRow } from "@/lib/db-mappers";
-import { FEED_QUERIES, FEED_SIZE, type FeedItem, isThai, nextStep, pickCandidates, pickItems, type TrendKind } from "@/lib/feed";
+import { bestOfSearch, FEED_DAYS, FEED_QUERIES, FEED_SIZE, type FeedItem, isThai, nextStep, pickCandidates, pickItems, type TrendKind } from "@/lib/feed";
 import { bestOrder } from "@/lib/ranking";
 import { isBroader } from "@/lib/results";
 import { labelFor, reachScore } from "@/lib/scoring";
@@ -64,7 +64,7 @@ async function videosById(ids: number[]): Promise<Map<number, ScoredVideo>> {
 
 async function collect(kind: TrendKind): Promise<NormalizedVideo[]> {
   const searches = FEED_QUERIES[kind].map((q) =>
-    adapters[q.platform].searchVideos(q.text, { region: q.region, days: 7, order: q.order }).catch((e) => {
+    adapters[q.platform].searchVideos(q.text, { region: q.region, days: FEED_DAYS[kind], order: q.order }).catch((e) => {
       console.warn("[feed] search failed", q.platform, q.text, (e as Error).message);
       return [] as NormalizedVideo[];
     }),
@@ -77,7 +77,7 @@ async function collect(kind: TrendKind): Promise<NormalizedVideo[]> {
       }),
     );
   }
-  return (await Promise.all(searches)).flat();
+  return (await Promise.all(searches)).flatMap((found) => bestOfSearch(found, kind));
 }
 
 /**
@@ -112,7 +112,7 @@ export async function buildTrendFeed(kind: TrendKind): Promise<"ready" | "wait" 
 
   let ids = row?.candidates ?? [];
   if (step === "collect") {
-    const picked = pickCandidates(await collect(kind));
+    const picked = pickCandidates(await collect(kind), kind);
     const stored = await saveVideos(picked);
     ids = picked.flatMap((v) => stored.get(`${v.platform}:${v.platformVideoId}`) ?? []);
     if (!ids.length) return "failed";
@@ -124,7 +124,7 @@ export async function buildTrendFeed(kind: TrendKind): Promise<"ready" | "wait" 
   const known = ids.filter((id) => videos.has(id));
   const ratings = await rateFeed(kind, known.map((id) => videos.get(id)!));
   if (!ratings) return "failed";
-  const items = pickItems(known.map((id) => ({ id, thai: isThai(videos.get(id)!) })), ratings);
+  const items = pickItems(known.map((id) => ({ id, thai: isThai(videos.get(id)!) })), ratings, kind);
   const { error: saving } = await admin
     .from("trend_feeds")
     .update({ items, rated_at: new Date().toISOString() })

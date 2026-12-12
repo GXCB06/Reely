@@ -32,10 +32,15 @@ results before paid lookups; labels need real views (10K+ for Breakout); results
 full filterable grid. TikTok is the default platform (only one with saves and shares).
 
 **Feed (`/app/today`, v0.4):** replaces the Today page. Today's ideas (below) are a row on top; under it three tabs:
-*Trending* (clips any marketer can borrow from), *AI clips* (made with AI, or how to make them) and *My products* (hits
-already found for the user's products, all together or one by one, plus tracked accounts' hits). Trending and AI clips are
-shared by everyone, refreshed once a day, filtered by use (selling, reviews, stories, how-to, trends), and each clip says
+*Trending* (clips any marketer can borrow from), *AI styles* (looks made without a camera: blocky 3D stories, stickmen,
+animated maps, 3D simulations, graphics, AI product ads; each card is titled "topic · style") and *My products* (hits
+already found for the user's products, all together or one by one, plus tracked accounts' hits). Trending and AI styles are
+shared by everyone, refreshed once a day, filtered by use (selling, reviews, stories, how-to, trends) or by style, and each clip says
 how to use its idea. Cost: CLAUDE.md rule 24.
+
+**Make clips like this channel (v0.4 round 2):** a button on every tracked account. On the account's page it shows what
+works there (subject, opening, format, look, call to action, typical length), each point with the posts that show it, then 5
+ideas for the chosen product, each opening in the Canvas with its source clips. Cost: CLAUDE.md rule 25.
 
 **Today's ideas (top of the feed):** the daily reason to come back. Built on the first visit of the day from
 tracked accounts and up to 2 followed topics ("Follow this topic daily" on a research), last 7 days only,
@@ -79,13 +84,13 @@ All routes live under `/[locale]` (`th` default, `en`).
 |---|---|---|
 | Sign in | `/login` | Email magic link (Supabase) |
 | Home (chat) | `/app` | "What are you building?" composer: text, link (read server-side), image (read by Gemini), region chips, platform chips → Reely's understanding + editable keywords → run. `?q=&region=&go=1` pre-fills and sends |
-| Feed | `/app/today` | Today's ideas, then tabs: trending, AI clips, my products (v0.4) |
+| Feed | `/app/today` | Today's ideas, then tabs: trending, AI styles, my products (v0.4) |
 | Product profile | `/app/product` | Name, link, description, audience, language |
 | New research | `/app/research/new` | Redirects to the chat Home |
 | Research results | `/app/research/[id]` | Chat thread (the user's message, Reely's reply + keywords with region icons), then the outlier grid (thumbnail, views, followers, date, both scores, platform icon), filters, sort |
 | Video detail | `/app/video/[id]` | Embed/link, metrics, AI breakdown, "Make my version", save |
 | Tracking | `/app/tracking` | Tracked accounts list, add handle |
-| Account detail | `/app/tracking/[platform]/[handle]` | Usual views, recent posts, breakouts highlighted |
+| Account detail | `/app/tracking/[platform]/[handle]` | Usual views, "Make clips like this channel", recent posts, breakouts highlighted |
 | Saved | `/app/saved` | Saved videos |
 | My channels | `/app/me`, `/app/me/[platform]/[handle]` | The founder's own public accounts (v0.3): snapshot, hit rate, hits vs their own normal, when they post, usual views by month |
 | Canvas | `/app/canvas`, `/app/canvas/[id]` | Content Canvas (v0.3): reference clips + product + note → a fixed format (script, 3 hooks, product demo, shop review, influencer brief, caption), every version kept |

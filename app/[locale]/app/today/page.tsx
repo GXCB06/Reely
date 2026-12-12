@@ -3,7 +3,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
-import { FEED_TABS, FEED_TOPICS, type FeedTab, type FeedTopic, isFeedTab, isFeedTopic, type TrendKind } from "@/lib/feed";
+import { ALL_TOPICS, FEED_TABS, type FeedTab, type FeedTopic, isFeedTab, isFeedTopic, type TrendKind } from "@/lib/feed";
 import { getTrendFeed, loadProductFeed } from "@/lib/feed-data";
 import { createClient } from "@/lib/supabase/server";
 import { bangkokDay } from "@/lib/today";
@@ -37,7 +37,7 @@ async function TrendTab({ kind, topic, locale }: { kind: TrendKind; topic: FeedT
   const t = await getTranslations("feed");
   const format = await getFormatter();
   const feed = await getTrendFeed(kind);
-  const topics = FEED_TOPICS.filter((x) => feed.items.some((i) => i.topic === x));
+  const topics = ALL_TOPICS.filter((x) => feed.items.some((i) => i.topic === x));
   // A topic with no clips today (an old link, or the feed just changed) shows everything.
   const active = topic && topics.includes(topic) ? topic : null;
   const items = active ? feed.items.filter((i) => i.topic === active) : feed.items;
@@ -67,6 +67,7 @@ async function TrendTab({ kind, topic, locale }: { kind: TrendKind; topic: FeedT
                 video={i.video}
                 saved={saved.has(i.videoId)}
                 tag={t(`topic.${i.topic}`)}
+                title={i.title && (locale === "en" ? i.title.en : i.title.th)}
                 use={locale === "en" ? i.use.en : i.use.th}
               />
             ))}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HOOK_TYPES, POST_FORMATS } from "@/lib/account-analysis";
+import { RECIPE_KINDS } from "@/lib/channel-recipe";
 import { FEED_TOPICS } from "@/lib/feed";
 import { GOALS } from "@/lib/goals";
 
@@ -278,8 +279,23 @@ export const feedSchema = z.object({
     z.object({
       i: z.number().int().min(0),
       fit: z.number().int().min(0).max(2).describe("2 easy to borrow for marketing, 1 possible, 0 no use or wrong tab"),
-      topic: z.enum(FEED_TOPICS),
+      topic: z.enum(FEED_TOPICS.trending),
       th: z.string().describe("Thai, max 18 words: how a marketer can borrow this clip's idea. Empty when fit is 0"),
+      en: z.string().describe("The same line in English, max 16 words. Empty when fit is 0"),
+    }),
+  ),
+});
+
+/** Feed, AI-style tab: how each clip looks, a name for that style, and how a business can use it. */
+export const feedStyleSchema = z.object({
+  clips: z.array(
+    z.object({
+      i: z.number().int().min(0),
+      fit: z.number().int().min(0).max(2).describe("2 clear made-not-filmed style worth copying, 1 possible, 0 filmed, gameplay or not a style"),
+      topic: z.enum(FEED_TOPICS.ai),
+      titleTh: z.string().describe("Thai, max 8 words: 'what it tells · how it looks'. Empty when fit is 0"),
+      titleEn: z.string().describe("The same name in English, max 8 words. Empty when fit is 0"),
+      th: z.string().describe("Thai, max 18 words: what a business could make in this style. Empty when fit is 0"),
       en: z.string().describe("The same line in English, max 16 words. Empty when fit is 0"),
     }),
   ),
@@ -433,6 +449,35 @@ export const channelAuditSchema = z.object({
     .length(5),
 });
 export type ChannelAuditOutput = z.infer<typeof channelAuditSchema>;
+
+/** "Make clips like this channel": what works on someone else's account, and ideas for the user's product. */
+export const channelRecipeSchema = z.object({
+  summary: z.string().describe("1-2 sentences: what this channel does that gets more views than its usual"),
+  points: z
+    .array(
+      z.object({
+        kind: z
+          .enum(RECIPE_KINDS)
+          .describe("topic, hook (first line), format (how it unfolds), look (how it is shot or drawn), cta (what viewers are asked to do)"),
+        point: z.string().describe("One sentence, concrete enough to copy"),
+        posts: postLabels,
+      }),
+    )
+    .min(2)
+    .max(6),
+  ideas: z
+    .array(
+      z.object({
+        title: z.string().describe("Working title, max 8 words"),
+        hook: z.string().describe("The opening line, max 12 words, new words: not the channel's own"),
+        angle: z.string().describe("1-2 sentences: what to film or make, shot by shot in brief, for the user's product"),
+        why: z.string().describe("One sentence: which of the channel's habits it borrows, from the cited posts"),
+        basedOn: z.array(z.string()).min(1).max(3).describe("Labels (P…) of the posts it builds on"),
+      }),
+    )
+    .length(5),
+});
+export type ChannelRecipeOutput = z.infer<typeof channelRecipeSchema>;
 
 /** My channels charts: each post's format and hook type, from fixed lists (labels P1, P2… as in the audit). */
 export const postTagsSchema = z.object({
