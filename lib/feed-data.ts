@@ -6,7 +6,7 @@ import type { NormalizedVideo, Platform } from "@/lib/adapters/types";
 import { rateFeed } from "@/lib/ai/tasks";
 import { saveVideos } from "@/lib/cache";
 import { type ResultRow, type VideoRow, videoFromResultRow, videoFromRow } from "@/lib/db-mappers";
-import { FEED_QUERIES, FEED_SIZE, type FeedItem, nextStep, pickCandidates, pickItems, type TrendKind } from "@/lib/feed";
+import { FEED_QUERIES, FEED_SIZE, type FeedItem, isThai, nextStep, pickCandidates, pickItems, type TrendKind } from "@/lib/feed";
 import { bestOrder } from "@/lib/ranking";
 import { isBroader } from "@/lib/results";
 import { labelFor, reachScore } from "@/lib/scoring";
@@ -124,13 +124,14 @@ export async function buildTrendFeed(kind: TrendKind): Promise<"ready" | "wait" 
   const known = ids.filter((id) => videos.has(id));
   const ratings = await rateFeed(kind, known.map((id) => videos.get(id)!));
   if (!ratings) return "failed";
-  const items = pickItems(known, ratings);
+  const items = pickItems(known.map((id) => ({ id, thai: isThai(videos.get(id)!) })), ratings);
   const { error: saving } = await admin
     .from("trend_feeds")
     .update({ items, rated_at: new Date().toISOString() })
     .eq("day", day)
     .eq("kind", kind);
-  console.info(`[feed] ${kind} ${day}: ${ids.length} candidates, ${items.length} kept`);
+  const thai = (list: number[]) => list.filter((id) => videos.has(id) && isThai(videos.get(id)!)).length;
+  console.info(`[feed] ${kind} ${day}: ${ids.length} candidates (${thai(ids)} Thai), ${items.length} kept (${thai(items.map((i) => i.videoId))} Thai)`);
   return saving ? "failed" : "ready";
 }
 

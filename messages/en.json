@@ -1503,6 +1503,8 @@
     "retry": "Try again",
     "empty": "No clips to show today. Check back tomorrow.",
     "productsEmpty": "No hits for this in the last 90 days. Run a new research to find the latest clips.",
+    "noProducts": "No products on this account yet. Add one and run a research: the hits it finds gather here.",
+    "addProduct": "Add a product",
     "lastSearched": "Last research {when}",
     "searchAgain": "New research",
     "footer": "Updated once a day from TikTok and YouTube Shorts",

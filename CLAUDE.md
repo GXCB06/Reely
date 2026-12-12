@@ -190,7 +190,8 @@ The app only talks to adapters (via `lib/adapters/index.ts`), never to vendor AP
     searches + `/v1/tiktok/get-trending-feed`), 6 for AI clips, YouTube free. The row is claimed before paying, so two
     visitors never pay twice; an empty day is tried 3 times at most; a failed AI step is retried without new credits. Then
     up to 4 AI calls (`rateFeed`) pick the clips and write one "how to use it" line in Thai and English. No usual-views
-    lookups. The "my products" tab reads stored results and tracked accounts only (no credits, no AI).
+    lookups. At least 60% of the places go to Thai clips (which need 5K views, others 20K) and no topic takes more than
+    half, when there are enough. The "my products" tab reads stored results and tracked accounts only (no credits, no AI).
 
 ## Security rules
 

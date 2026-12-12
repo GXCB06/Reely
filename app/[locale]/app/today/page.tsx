@@ -126,13 +126,19 @@ async function ProductsTab({ productId }: { productId: string | null }) {
           ))}
         </div>
       ) : (
-        <p className="rounded-2xl bg-muted/60 px-4 py-10 text-center text-sm text-muted-foreground">{t("productsEmpty")}</p>
+        <p className="rounded-2xl bg-muted/60 px-4 py-10 text-center text-sm text-muted-foreground">{t(products.length ? "productsEmpty" : "noProducts")}</p>
       )}
       <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
         {lastSearched && t("lastSearched", { when: format.relativeTime(new Date(lastSearched)) })}
-        <Link href="/app" className="chip">
-          <Search className="size-3.5" /> {t("searchAgain")}
-        </Link>
+        {products.length ? (
+          <Link href="/app" className="chip">
+            <Search className="size-3.5" /> {t("searchAgain")}
+          </Link>
+        ) : (
+          <Link href="/app/product" className="chip">
+            <Package className="size-3.5" /> {t("addProduct")}
+          </Link>
+        )}
       </p>
     </div>
   );
@@ -169,7 +175,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           <TodayIdeas />
         </Suspense>
         <section className="space-y-5">
-          <nav aria-label={t("tabsLabel")} className="flex gap-6 overflow-x-auto border-b">
+          <nav aria-label={t("tabsLabel")} className="flex gap-6 overflow-x-auto overflow-y-hidden border-b">
             {FEED_TABS.map((x) => {
               const Icon = TAB_ICON[x];
               return (
@@ -178,7 +184,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
                   href={feedHref(x)}
                   scroll={false}
                   aria-current={x === tab ? "page" : undefined}
-                  className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 font-semibold transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 font-semibold transition-colors ${
                     x === tab ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >

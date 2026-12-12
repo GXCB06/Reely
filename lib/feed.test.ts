@@ -4,12 +4,14 @@ import { CLAIM_MS, FEED_QUERIES, type FeedRating, isFeedTab, isFeedTopic, MAX_AT
 
 const NOW = new Date("2026-12-13T05:00:00Z").getTime();
 let n = 0;
+/** A different word per clip: clips with the same caption count as copies. */
+const word = (i: number) => String(i).replace(/\d/g, (d) => "กขคงจชดตทน"[Number(d)]);
 const clip = (over: Partial<NormalizedVideo> = {}): NormalizedVideo => ({
   platform: "tiktok",
   platformVideoId: String(++n),
   url: "https://example.test",
   thumbnailUrl: null,
-  caption: "ไอเดียขายของหน้าร้าน",
+  caption: `ไอเดียขายของหน้าร้าน ${word(n)}`,
   creatorHandle: `creator${n}`,
   creatorName: null,
   creatorFollowers: 10_000,
@@ -30,7 +32,7 @@ describe("pickCandidates", () => {
   it("keeps only new clips with real views", () => {
     const ok = clip();
     const picked = pickCandidates(
-      [ok, clip({ views: 5_000 }), clip({ publishedAt: new Date(NOW - 30 * 864e5).toISOString() }), clip({ publishedAt: null }), clip({ creatorFollowers: 5 })],
+      [ok, clip({ views: 4_000 }), clip({ publishedAt: new Date(NOW - 30 * 864e5).toISOString() }), clip({ publishedAt: null }), clip({ creatorFollowers: 5 })],
       NOW,
     );
     expect(picked).toEqual([ok]);
@@ -45,31 +47,64 @@ describe("pickCandidates", () => {
 
   it("keeps room for Thai clips when bigger foreign ones would fill the list", () => {
     const thai = Array.from({ length: 10 }, () => clip());
-    const english = Array.from({ length: 10 }, () => clip({ caption: "Packing orders for my small business today", views: 5_000_000 }));
+    const english = Array.from({ length: 10 }, (_, i) => clip({ caption: `Packing orders for my small business ${"abcdefghij"[i]}`, views: 5_000_000 }));
     const picked = pickCandidates([...english, ...thai], NOW, 10);
     expect(picked).toHaveLength(10);
     expect(picked.filter((v) => v.caption.startsWith("ไอเดีย"))).toHaveLength(6);
   });
 
   it("fills up with the other language when there are few Thai clips", () => {
-    const english = Array.from({ length: 10 }, () => clip({ caption: "Packing orders for my small business today" }));
+    const english = Array.from({ length: 10 }, (_, i) => clip({ caption: `Packing orders for my small business ${"abcdefghij"[i]}` }));
     expect(pickCandidates([clip(), ...english], NOW, 8)).toHaveLength(8);
     expect(pickCandidates([...Array.from({ length: 10 }, () => clip()), english[0]], NOW, 8)).toHaveLength(8);
   });
 });
 
+describe("pickCandidates: what Thai sellers can use", () => {
+  const en = "Packing orders for my small business today";
+
+  it("asks fewer views of Thai clips", () => {
+    expect(pickCandidates([clip({ views: 8_000 }), clip({ caption: en, views: 8_000 })], NOW).map((v) => v.caption)).not.toContain(en);
+    expect(pickCandidates([clip({ views: 8_000 })], NOW)).toHaveLength(1);
+  });
+
+  it("drops copies, other languages and captions that say nothing", () => {
+    const copies = [clip({ caption: en }), clip({ caption: `${en} #fyp` })];
+    expect(pickCandidates(copies, NOW)).toHaveLength(1);
+    const unusable = [clip({ caption: "Part 2" }), clip({ caption: "Parte 1 #fyp" }), clip({ caption: "12 महीने चलने वाला LED बल्ब का Small Business #shortsfeed #smallbusiness #businessideas" }), clip({ caption: en, language: "de" })];
+    expect(pickCandidates(unusable, NOW)).toEqual([]);
+  });
+});
+
 describe("pickItems", () => {
+  const ids = (list: number[], thai = true) => list.map((id) => ({ id, thai }));
   const rating = (fit: number, over: Partial<FeedRating> = {}): FeedRating => ({ fit, topic: "selling", th: "ถ่ายตอนแพ็กของ", en: "Film yourself packing", ...over });
 
   it("puts the best fit first, in order, and leaves out unusable, unrated and unexplained clips", () => {
-    const items = pickItems([1, 2, 3, 4, 5, 6], [rating(1), rating(0), rating(2), null, rating(2, { th: " " }), rating(2, { topic: "story" })]);
+    const items = pickItems(ids([1, 2, 3, 4, 5, 6]), [rating(1), rating(0), rating(2), null, rating(2, { th: " " }), rating(2, { topic: "story" })]);
     expect(items.map((i) => i.videoId)).toEqual([3, 6, 1]);
     expect(items[1].topic).toBe("story");
     expect(items[0].use).toEqual({ th: "ถ่ายตอนแพ็กของ", en: "Film yourself packing" });
   });
 
   it("stops at the feed's size", () => {
-    expect(pickItems([1, 2, 3], [rating(1), rating(1), rating(1)], 2)).toHaveLength(2);
+    expect(pickItems(ids([1, 2, 3]), [rating(1), rating(1), rating(1)], 2)).toHaveLength(2);
+  });
+
+  it("keeps most places for Thai clips, and fills up with foreign ones when there are few", () => {
+    const foreign = ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], false);
+    const thai = ids([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+    const topics = ["selling", "review", "story", "howto"] as const;
+    const ratings = [...foreign, ...thai].map((c, i) => rating(c.thai ? 1 : 2, { topic: topics[i % 4] }));
+    const items = pickItems([...foreign, ...thai], ratings, 10);
+    expect(items.filter((i) => i.videoId > 10)).toHaveLength(6);
+    expect(pickItems(foreign, ratings, 10)).toHaveLength(10);
+  });
+
+  it("lets no topic take more than half while others have clips", () => {
+    const ratings = [...Array.from({ length: 8 }, () => rating(2, { topic: "story" })), rating(1), rating(1)];
+    const items = pickItems(ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), ratings, 4);
+    expect(items.map((i) => i.videoId)).toEqual([1, 2, 9, 10]);
   });
 });
 
