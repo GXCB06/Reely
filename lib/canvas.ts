@@ -2,6 +2,7 @@
 // formats. Not a chat: each generation is a format, the inputs and an optional extra line. Pure (client and server).
 import type { CanvasBrief, CanvasCaption, CanvasHooks, CanvasScript } from "@/lib/ai/schemas";
 import type { Goal } from "@/lib/goals";
+import { parseTemplate, type TemplateInput } from "@/lib/templates";
 import { cleanVideo, type VideoContent, type VideoLabels, videoText } from "@/lib/video-prompts";
 
 export const CANVAS_FORMATS = ["script", "hooks", "demo", "shopReview", "video", "brief", "caption"] as const;
@@ -18,18 +19,21 @@ export const INSTRUCTIONS_MAX = 300;
 export const CANVAS_PER_DAY = 40;
 
 /** `useMyChannel`: feed what works on the founder's own channel (My channels audit) into the prompt; on by default. */
+/** `template`: the clip template the canvas follows, with its blanks (lib/templates.ts). */
 /** `board`: the board view's layout and format nodes, kept as stored (read with parseBoard in lib/canvas-board.ts). */
-export type CanvasInputs = { clips: number[]; note: string; link: string | null; useMyChannel: boolean; board?: unknown };
+export type CanvasInputs = { clips: number[]; note: string; link: string | null; useMyChannel: boolean; template?: TemplateInput | null; board?: unknown };
 
 /** A canvas's stored inputs, whatever shape the row holds (older or hand-edited rows never break the page). */
 export function parseInputs(raw: unknown): CanvasInputs {
   const r = (raw ?? {}) as Partial<Record<keyof CanvasInputs, unknown>>;
+  const template = parseTemplate(r.template);
   const clips = Array.isArray(r.clips) ? [...new Set(r.clips.filter((c): c is number => Number.isInteger(c) && (c as number) > 0))] : [];
   return {
     clips: clips.slice(0, MAX_CLIPS),
     note: typeof r.note === "string" ? r.note.slice(0, NOTE_MAX) : "",
     link: typeof r.link === "string" && r.link.trim() ? r.link.trim().slice(0, 300) : null,
     useMyChannel: r.useMyChannel !== false,
+    ...(template ? { template } : {}),
     ...(r.board !== undefined ? { board: r.board } : {}),
   };
 }

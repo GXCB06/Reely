@@ -3,6 +3,7 @@
 import { Camera, Check, Copy, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Blanks } from "@/components/blanks";
 import { shotPrompt, VIDEO_LOOKS, type VideoContent, type VideoLabels, type VideoLook, videoSeconds } from "@/lib/video-prompts";
 
 /** The names of a video version's parts in the user's language, for the copied text. */
@@ -82,7 +83,9 @@ export function VideoShots({ c }: { c: VideoContent }) {
             <p>{s.scene}</p>
             {s.voiceover && (
               <p>
-                <span className="text-xs text-muted-foreground">{t("voice")}:</span> <span className="font-medium">{s.voiceover}</span>
+                <span className="text-xs text-muted-foreground">{t("voice")}:</span> <span className="font-medium">
+                  <Blanks text={s.voiceover} />
+                </span>
               </p>
             )}
             {s.onScreen && (

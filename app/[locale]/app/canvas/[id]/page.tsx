@@ -6,12 +6,15 @@ import { CANVAS_PER_DAY, formatsFor } from "@/lib/canvas";
 import { parseBoard } from "@/lib/canvas-board";
 import { clipChoices, loadCanvas } from "@/lib/canvas-data";
 import { createClient } from "@/lib/supabase/server";
+import { templateById } from "@/lib/templates";
+import { templateTexts } from "@/lib/templates-data";
 import { BoardView } from "./board-view";
 import { CanvasInputs } from "./canvas-inputs";
 import { CanvasOutput } from "./canvas-output";
 import { CanvasTitle } from "./canvas-title";
 import { CanvasViews } from "./canvas-views";
 import { MyChannelCard } from "./my-channel-card";
+import { TemplateCard } from "./template-card";
 
 /**
  * One Content Canvas, as Steps (reference clips, the product and a note on the left; a fixed format, Generate and
@@ -28,6 +31,8 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
   const choices = await clipChoices(supabase, canvas.product.id);
   const p = canvas.product;
   const formats = formatsFor(p.goal);
+  const template = canvas.inputs.template ? templateById(canvas.inputs.template.id) : null;
+  const start = template ? { format: template.format, look: template.look ?? ("auto" as const) } : { format: formats[0], look: "auto" as const };
   const packProduct = { name: p.name, description: p.description, audience: p.audience };
 
   const productCard = (
@@ -48,6 +53,16 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
     </section>
   );
   const channelCard = canvas.myChannel ? <MyChannelCard canvasId={canvas.id} channel={canvas.myChannel} on={canvas.inputs.useMyChannel} /> : null;
+  const templateCard =
+    template && canvas.inputs.template ? (
+      <TemplateCard
+        // Keyed by what is stored, so saved or cleared blanks show up.
+        key={JSON.stringify(canvas.inputs.template)}
+        canvasId={canvas.id}
+        input={canvas.inputs.template}
+        name={(await templateTexts(locale))[template.id].name}
+      />
+    ) : null;
   const inputsCard = <CanvasInputs canvasId={canvas.id} clips={canvas.clips} note={canvas.inputs.note} link={canvas.inputs.link ?? ""} choices={choices} />;
 
   return (
@@ -66,15 +81,19 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
             <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
               <div className="min-w-0 space-y-4">
                 {productCard}
+                {templateCard}
                 {channelCard}
                 {inputsCard}
               </div>
-              <CanvasOutput canvasId={canvas.id} formats={formats} outputs={canvas.outputs} perDay={CANVAS_PER_DAY} hasClips={canvas.clips.length > 0} product={packProduct} />
+              <CanvasOutput canvasId={canvas.id} formats={formats} start={start} outputs={canvas.outputs} perDay={CANVAS_PER_DAY} hasClips={canvas.clips.length > 0} product={packProduct} />
             </div>
           }
           inputs={
             <>
-              <div className="space-y-4">{inputsCard}</div>
+              <div className="space-y-4">
+                {templateCard}
+                {inputsCard}
+              </div>
               {channelCard}
             </>
           }
@@ -87,7 +106,7 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
               channel={canvas.myChannel}
               useMyChannel={canvas.inputs.useMyChannel}
               outputs={canvas.outputs}
-              initialBoard={parseBoard(canvas.inputs.board, formats[0])}
+              initialBoard={parseBoard(canvas.inputs.board, start.format)}
               formats={formats}
               perDay={CANVAS_PER_DAY}
             />

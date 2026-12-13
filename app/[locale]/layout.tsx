@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Anuphan, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -20,6 +20,12 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/** Every text except the clip templates' own words: only their pages need those, and they read them on the server. */
+async function clientMessages() {
+  const messages = await getMessages();
+  return { ...messages, templates: { ...(messages.templates as Record<string, unknown>), items: {} } } as typeof messages;
+}
+
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -28,7 +34,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} className={`${latin.variable} ${thai.variable}`}>
       <body className="min-h-dvh antialiased">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={await clientMessages()}>
           {children}
           <Toaster />
         </NextIntlClientProvider>

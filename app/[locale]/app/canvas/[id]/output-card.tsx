@@ -4,6 +4,7 @@ import { Clapperboard, FileText, Loader2, ThumbsDown, ThumbsUp, Wand2 } from "lu
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { Blanks } from "@/components/blanks";
 import { useRouter } from "@/i18n/navigation";
 import { CANVAS_REFINES, type CanvasContent, type CanvasRefine, contentText, SCRIPT_FORMATS } from "@/lib/canvas";
 import type { CanvasOutput } from "@/lib/canvas-data";
@@ -173,7 +174,9 @@ function Content({ c }: { c: CanvasContent }) {
                   <span className="block font-medium text-foreground">{t(`beat.${b.label}`)}</span>
                 </span>
                 <span className="space-y-0.5">
-                  <span className="block font-medium">{b.voiceover}</span>
+                  <span className="block font-medium">
+                    <Blanks text={b.voiceover} />
+                  </span>
                   {b.onScreen && <span className="inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs">{b.onScreen}</span>}
                   {b.visual && <span className="block text-xs text-muted-foreground italic">{b.visual}</span>}
                   <From handle={b.from} />

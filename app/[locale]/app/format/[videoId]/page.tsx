@@ -9,6 +9,7 @@ import { type VideoRow, videoFromRow } from "@/lib/db-mappers";
 import { getFormat, isFresh, loadFormatVideos } from "@/lib/formats";
 import { createClient } from "@/lib/supabase/server";
 import { FormatBuilder } from "./format-builder";
+import { UseFormat } from "./use-format";
 
 const SEGMENT_ICON = { b2b: Building2, consumer: ShoppingBag, local: Store } as const;
 
@@ -26,10 +27,11 @@ export default async function FormatPage({ params }: PageProps<"/[locale]/app/fo
   const compact = (n: number) => format.number(n, { notation: "compact", maximumFractionDigits: 1 });
   const supabase = await createClient();
 
-  const [{ data: seedRow }, cached, { data: savedRows }] = await Promise.all([
+  const [{ data: seedRow }, cached, { data: savedRows }, { data: products }] = await Promise.all([
     supabase.from("videos").select("*").eq("id", id).maybeSingle<VideoRow>(),
     getFormat(id),
     supabase.from("saved_videos").select("video_id"),
+    supabase.from("products").select("id, name").order("created_at", { ascending: false }),
   ]);
   if (!seedRow) notFound();
   const seed = videoFromRow(seedRow, { reach: null, usual: null, usualViews: null, label: "normal" });
@@ -89,10 +91,8 @@ export default async function FormatPage({ params }: PageProps<"/[locale]/app/fo
                     <p className="mt-1 text-sm">{f.makeYours}</p>
                   </div>
                 </div>
-                <Link
-                  href={`/app/video/${id}`}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                >
+                <UseFormat videoId={id} products={(products ?? []).map((p) => ({ id: p.id as string, name: p.name as string }))} />
+                <Link href={`/app/video/${id}`} className="chip mt-3">
                   <PenLine className="size-4" /> {t("writeScript")}
                 </Link>
               </div>

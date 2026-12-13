@@ -16,6 +16,7 @@ import { LookChips } from "./video-shots";
 export function CanvasOutput({
   canvasId,
   formats,
+  start: first,
   outputs,
   perDay,
   hasClips,
@@ -23,6 +24,8 @@ export function CanvasOutput({
 }: {
   canvasId: string;
   formats: CanvasFormat[];
+  /** What is picked before the first version: the template's own format and look, or the goal's. */
+  start: { format: CanvasFormat; look: VideoLook };
   outputs: Output[];
   perDay: number;
   hasClips: boolean;
@@ -31,9 +34,9 @@ export function CanvasOutput({
   const t = useTranslations("canvas");
   const locale = useLocale();
   const router = useRouter();
-  const [format, setFormat] = useState<CanvasFormat>(outputs[0]?.format ?? formats[0]);
+  const [format, setFormat] = useState<CanvasFormat>(outputs[0]?.format ?? first.format);
   const [instructions, setInstructions] = useState("");
-  const [look, setLook] = useState<VideoLook>("auto");
+  const [look, setLook] = useState<VideoLook>(first.look);
   const [pending, start] = useTransition();
 
   function generate() {

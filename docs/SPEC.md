@@ -57,6 +57,11 @@ the user's product. Saved in `daily_digests`, so reopening costs nothing.
 - Cards: real country flag (TikTok post region, YouTube channel country), TikTok Shop tag, the sound used.
 - Agent memory: up to 5 saved products; the chat starts from a product chip; scripts pick the product.
 - A research is a living board: "Update with new videos" adds only what was posted since last time.
+- Clip templates (`/app/formats`, v0.4 round 4): 16 ready-made formulas in collections (sell, review, story, teach, no face
+  needed, AI visuals). Each shows its timed shots, what to film and say, and blanks; one button writes the clip for the chosen
+  product in a new Canvas, following the template's shots and timing. A badge says how posts like it do on the founder's own
+  channels (clips made with the template first, else posts of the same kind), and what works comes first. An explored format
+  has the same button: a canvas with its example clips and how-to.
 - Format explorer (`/app/format/[videoId]`, board at `/app/formats`): from any video, who else made this kind of
   clip: how to do it (keep the same / make it yours), who it works for (B2B, consumer, local), what topics people
   applied it to, sounds used, videos posted per day and its stage (fresh / rising / steady / fading).

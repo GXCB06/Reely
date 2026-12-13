@@ -1575,5 +1575,512 @@
     "searchAgain": "New research",
     "footer": "Updated once a day from TikTok and YouTube Shorts",
     "footerOlder": "Clips from {day}"
+  },
+  "templates": {
+    "title": "Clip formulas",
+    "subtitle": "Pick a template, fill in the blanks, and the canvas writes the clip for your product",
+    "all": "All",
+    "collections": {
+      "sell": "Sell",
+      "review": "Review",
+      "story": "Tell a story",
+      "teach": "Teach",
+      "noFace": "No face needed",
+      "ai": "Made with AI visuals"
+    },
+    "collectionsLabel": "Pick a collection",
+    "seconds": "{n} s",
+    "shots": "{n} shots",
+    "open": "See the template",
+    "back": "All clip formulas",
+    "why": "Why it works",
+    "shotList": "The shots",
+    "film": "Film",
+    "say": "Say",
+    "sayHint": "The lines are examples: the canvas rewrites them for your product",
+    "writes": {
+      "script": "Gives you a script",
+      "video": "Gives you AI video prompts"
+    },
+    "useTitle": "Use it for my product",
+    "forProduct": "Product",
+    "fillHint": "You can leave these empty: the AI fills them from your product. If it doesn't know, it leaves [brackets] for you.",
+    "use": "Write this clip for me",
+    "using": "Writing…",
+    "useNote": "Opens a new canvas, no credits",
+    "useFailed": "Couldn't open a canvas. Try again.",
+    "writeFailed": "The canvas is open, but the AI couldn't write it. Press “Generate” there to try again.",
+    "writeLimit": "The canvas is open, but you've used today's {n} generations. Press “Generate” tomorrow.",
+    "noProduct": "Add a product first, then come back to this template.",
+    "addProduct": "Add a product",
+    "onYourChannel": "Does it work on your channel?",
+    "badge": {
+      "works": "{x}× on your channel",
+      "usual": "About usual for you",
+      "below": "{x}× on your channel"
+    },
+    "evidence": {
+      "made": "Clips you made with this template get {x}× your usual views (median of {n, plural, one {# post} other {# posts}})",
+      "formatHook": "Your “{format}” posts that open with “{hook}” get {x}× your usual views (median of {n} posts)",
+      "format": "Your “{format}” posts get {x}× your usual views (median of {n} posts)"
+    },
+    "evidenceNone": "Not enough posts like this on your channel to tell (it takes 3)",
+    "evidenceAi": "AI-visual templates get numbers once you post a clip made with one and press “I posted this” in the canvas",
+    "evidenceSetup": "Add your channel and analyse it, and Reely shows which formulas really work for you",
+    "evidenceSetupLink": "Go to My channels",
+    "worksFirst": "What works on your channel comes first",
+    "trendingTitle": "Formulas from real clips",
+    "trendingHint": "Explored in Reely, most creators posting it this week first",
+    "useFormatHint": "The new canvas comes with the example clips and the how-to, ready to generate",
+    "useFormat": "Use it for my product",
+    "inCanvas": "Template",
+    "inCanvasHint": "Scripts and video prompts follow these shots and timings",
+    "remove": "Stop using the template",
+    "saveFills": "Save the blanks",
+    "saved": "Saved",
+    "fills": {
+      "customer": {
+        "label": "Who is your customer",
+        "example": "e.g. small shop owners"
+      },
+      "pain": {
+        "label": "The problem they have",
+        "example": "e.g. can't find the bills at month end"
+      },
+      "feature": {
+        "label": "The one thing to show off",
+        "example": "e.g. send a bill from your phone"
+      },
+      "result": {
+        "label": "What customers really get",
+        "example": "e.g. the bill is sent before they leave the shop"
+      },
+      "oldWay": {
+        "label": "How people do it today",
+        "example": "e.g. write it in a notebook, type it up later"
+      },
+      "question": {
+        "label": "A question customers often ask",
+        "example": "e.g. is it hard to use?"
+      },
+      "downside": {
+        "label": "A downside, or who it isn't for",
+        "example": "e.g. it needs internet"
+      },
+      "story": {
+        "label": "The true story behind it",
+        "example": "e.g. my mum did the shop's books until 2 am"
+      },
+      "myth": {
+        "label": "What people get wrong",
+        "example": "e.g. small shops don't need accounts"
+      },
+      "task": {
+        "label": "What you will teach",
+        "example": "e.g. make your first receipt"
+      },
+      "reasons": {
+        "label": "The 3 reasons",
+        "example": "e.g. fast, works on a phone, no training"
+      },
+      "whatIf": {
+        "label": "The made-up situation",
+        "example": "e.g. a shop never wrote down its costs"
+      }
+    },
+    "items": {
+      "painFix": {
+        "name": "Problem → fix",
+        "why": "People stop because they see their own problem in the first second, then want the fix.",
+        "beats": [
+          {
+            "film": "Film the problem as it really happens, close up; hands or a screen are enough",
+            "say": "Ever had this: {pain}"
+          },
+          {
+            "film": "Close-up of the product doing its one best thing",
+            "say": "So I use {product}, because {feature}"
+          },
+          {
+            "film": "Film the result from the same angle as the first shot",
+            "say": "Now {result}"
+          },
+          {
+            "film": "Hold the product still, or point to the link",
+            "say": "If this is you, take a look at {product}"
+          }
+        ]
+      },
+      "resultFirst": {
+        "name": "Result first, then rewind",
+        "why": "The result is in the first second; people stay to see how it was done.",
+        "beats": [
+          {
+            "film": "Open on the finished result, full screen",
+            "say": "{result}. Here is how"
+          },
+          {
+            "film": "Go back to before, with the mess in view",
+            "say": "Before this, {pain}"
+          },
+          {
+            "film": "Screen-record or film your hands step by step; speed up the waiting",
+            "say": "Open {product} and do this"
+          },
+          {
+            "film": "Come back to the result",
+            "say": "Want this too? Look at {product}"
+          }
+        ]
+      },
+      "threeReasons": {
+        "name": "3 reasons to get it",
+        "why": "Saying the number up front makes people wait for the last one, and it is easy to edit.",
+        "beats": [
+          {
+            "film": "Talk to camera, three fingers up, product in frame",
+            "say": "3 reasons {customer} should have {product}"
+          },
+          {
+            "film": "Cut to the product showing the first reason",
+            "say": "One: {reasons}"
+          },
+          {
+            "film": "New angle, show the second one for real",
+            "say": "Two"
+          },
+          {
+            "film": "Keep the strongest for last, filmed closest",
+            "say": "And the last one"
+          },
+          {
+            "film": "Back to camera",
+            "say": "Which one is you? Tell me in the comments"
+          }
+        ]
+      },
+      "oldVsNew": {
+        "name": "Old way vs new way",
+        "why": "A side-by-side explains itself with hardly any words.",
+        "beats": [
+          {
+            "film": "Split screen, or two things next to each other",
+            "say": "Still doing it like this?"
+          },
+          {
+            "film": "Film the old way, with its annoying steps",
+            "say": "The old way: {oldWay}"
+          },
+          {
+            "film": "Film the new way from the same angle, same length",
+            "say": "The new way, with {product}: {feature}"
+          },
+          {
+            "film": "Put both results side by side",
+            "say": "See the difference"
+          },
+          {
+            "film": "Hold the product still",
+            "say": "Which team are you?"
+          }
+        ]
+      },
+      "honestReview": {
+        "name": "Honest review: good and bad",
+        "why": "Say what is bad too, and people believe the good.",
+        "beats": [
+          {
+            "film": "Talk to camera, product in hand",
+            "say": "Is {product} any good? Let's be honest"
+          },
+          {
+            "film": "Film yourself using it, close up on what you like",
+            "say": "What I like: {feature}"
+          },
+          {
+            "film": "Show the real downside, don't hide it",
+            "say": "What to know before you buy: {downside}"
+          },
+          {
+            "film": "Back to camera, one short verdict",
+            "say": "It suits {customer}"
+          },
+          {
+            "film": "Show the product, point to the basket or link",
+            "say": "If that's you, details are right here"
+          }
+        ]
+      },
+      "unboxing": {
+        "name": "First unboxing",
+        "why": "People want to see the real thing before they buy, and the sounds are nice to watch.",
+        "beats": [
+          {
+            "film": "Box fills the screen, hands about to open it",
+            "say": "{product} is here. Let's see what's inside"
+          },
+          {
+            "film": "Film from above, one item at a time, keep the real sound",
+            "say": "Here is what you get"
+          },
+          {
+            "film": "Try it right away, no cuts in the important part",
+            "say": "First try. What I want to see is {feature}"
+          },
+          {
+            "film": "Close-up after using it, or its size next to a hand",
+            "say": "This is how it really looks"
+          },
+          {
+            "film": "Lay everything out in a row",
+            "say": "What should I test next? Comment below"
+          }
+        ]
+      },
+      "answerComment": {
+        "name": "Answer a customer comment",
+        "why": "One real question is usually many people's question, and you never run out of them.",
+        "beats": [
+          {
+            "film": "Put the comment on screen and talk to camera",
+            "say": "Someone asked: {question}"
+          },
+          {
+            "film": "Answer with pictures: do it instead of explaining it",
+            "say": "Watch this"
+          },
+          {
+            "film": "Close-up of the part that proves the answer",
+            "say": "So the answer is"
+          },
+          {
+            "film": "Back to camera",
+            "say": "Got another question? Ask, and I'll film the answer"
+          }
+        ]
+      },
+      "founderStory": {
+        "name": "Why I made this",
+        "why": "People remember a person's story better than specs, and nobody can copy yours.",
+        "beats": [
+          {
+            "film": "Talk to camera where you really work",
+            "say": "{product} exists because of this"
+          },
+          {
+            "film": "Old photos or clips from the start, with your voice over them",
+            "say": "{story}"
+          },
+          {
+            "film": "Film the product today, or an order going out",
+            "say": "So I made {product} for {customer}"
+          },
+          {
+            "film": "Back to camera, relaxed",
+            "say": "Same thing happened to you? Come and talk"
+          }
+        ]
+      },
+      "behindDay": {
+        "name": "A day behind the scenes",
+        "why": "They see the care before the product. Good if you don't want to show your face.",
+        "beats": [
+          {
+            "film": "Opening the shop or the laptop, seen through your eyes",
+            "say": "A day of making {product}"
+          },
+          {
+            "film": "3–4 short shots of getting ready",
+            "say": "The morning starts here"
+          },
+          {
+            "film": "Close-up of the step you care about most, real sound",
+            "say": "The step I never skip: {feature}"
+          },
+          {
+            "film": "Finished and packed, or a customer picking it up",
+            "say": "And this is how it comes out"
+          },
+          {
+            "film": "Lights off, closing up",
+            "say": "Come back tomorrow"
+          }
+        ]
+      },
+      "povSkit": {
+        "name": "POV: this is you",
+        "why": "A tiny sketch makes the problem funny, so people tag the friend who does it too.",
+        "beats": [
+          {
+            "film": "POV text on screen, you play the customer",
+            "say": "POV: you are {customer}"
+          },
+          {
+            "film": "Overact a little, cut fast",
+            "say": "{pain}"
+          },
+          {
+            "film": "A friend (or a second you) hands the product into frame",
+            "say": "Try {product}"
+          },
+          {
+            "film": "Face changes, music changes",
+            "say": "Why did nobody tell me"
+          },
+          {
+            "film": "Look at the camera, point down",
+            "say": "Tag the friend who does this"
+          }
+        ]
+      },
+      "threeSteps": {
+        "name": "How to, in 3 steps",
+        "why": "People save it to follow later, and saves help a clip travel.",
+        "beats": [
+          {
+            "film": "Show the finished result with the topic as text",
+            "say": "{task} in 3 steps"
+          },
+          {
+            "film": "Film your hands doing step one, from above",
+            "say": "Step 1"
+          },
+          {
+            "film": "Step two; use {product} here if it fits",
+            "say": "Step 2"
+          },
+          {
+            "film": "Last step, ending on the result",
+            "say": "Step 3"
+          },
+          {
+            "film": "All three steps on one screen",
+            "say": "Save this and follow along"
+          }
+        ]
+      },
+      "myth": {
+        "name": "What people get wrong",
+        "why": "It goes against what people believe, so they stop to listen or to argue.",
+        "beats": [
+          {
+            "film": "Talk to camera, closer than usual",
+            "say": "Many people think {myth}"
+          },
+          {
+            "film": "Shake your head, or cross out the text on screen",
+            "say": "That's not how it works"
+          },
+          {
+            "film": "Explain with pictures or the real thing, one reason only",
+            "say": "Here is why"
+          },
+          {
+            "film": "Back to camera",
+            "say": "Send this to someone who still believes it"
+          }
+        ]
+      },
+      "textSlides": {
+        "name": "Photos + text",
+        "why": "No talking, no face, done on your phone.",
+        "beats": [
+          {
+            "film": "Plain background, one big sentence",
+            "say": "{question}"
+          },
+          {
+            "film": "A picture that shows the problem",
+            "say": "Most people go wrong here"
+          },
+          {
+            "film": "The first answer, two lines of text at most",
+            "say": "Try this"
+          },
+          {
+            "film": "The product helping with it",
+            "say": "Or let {product} help"
+          },
+          {
+            "film": "Last slide: ask them to save it",
+            "say": "Save it before you lose it"
+          }
+        ]
+      },
+      "stickman": {
+        "name": "Stickman story",
+        "why": "Simple characters act out something viewers have lived through. You film almost nothing.",
+        "beats": [
+          {
+            "film": "The character's normal day, then something happens",
+            "say": "A story about {customer}"
+          },
+          {
+            "film": "The problem keeps growing until it is funny",
+            "say": "{pain}"
+          },
+          {
+            "film": "The character finds a way out, the mood changes",
+            "say": "Until one day: {product}"
+          },
+          {
+            "film": "The character walks on, relaxed; or screen-record the real product",
+            "say": "What does your story look like?"
+          }
+        ]
+      },
+      "blockStory": {
+        "name": "Blocky 3D short story",
+        "why": "Game-like pictures stop the scroll, then the real product appears in the middle.",
+        "beats": [
+          {
+            "film": "A cute block town, the character walks into a shop or office",
+            "say": "In a small town"
+          },
+          {
+            "film": "The problem appears as a huge block in the way",
+            "say": "{pain}"
+          },
+          {
+            "film": "Film the real product or record its screen, doing its best thing",
+            "say": "{product} helps, because {feature}"
+          },
+          {
+            "film": "Back in the block town, the big block is gone",
+            "say": "And everything got easier"
+          },
+          {
+            "film": "The character waves at the viewer",
+            "say": "Take a look at {product}"
+          }
+        ]
+      },
+      "whatIf": {
+        "name": "What if…",
+        "why": "A made-up question keeps people to the end, and a simulation shows what you can't film.",
+        "beats": [
+          {
+            "film": "Wide view of the situation before it starts",
+            "say": "What if {whatIf}"
+          },
+          {
+            "film": "Simulate the first moments: what changes first",
+            "say": "The first thing that happens"
+          },
+          {
+            "film": "The strongest moment, slow camera move",
+            "say": "Then we get here"
+          },
+          {
+            "film": "Before and after, side by side",
+            "say": "What this tells us"
+          },
+          {
+            "film": "The real product, or a calm last scene",
+            "say": "That is what {product} works on"
+          }
+        ]
+      }
+    }
   }
 }

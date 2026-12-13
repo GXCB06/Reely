@@ -58,7 +58,8 @@ import {
 } from "./schemas";
 import type { FeedRating, TrendKind } from "@/lib/feed";
 import { HOOK_TYPES, POST_FORMATS } from "@/lib/account-analysis";
-import { type CanvasContent, type CanvasFormat, type CanvasRefine, keepKnownSources } from "@/lib/canvas";
+import { type CanvasContent, type CanvasFormat, type CanvasRefine, keepKnownSources, SCRIPT_FORMATS } from "@/lib/canvas";
+import { clock, keepTiming, type TemplateBrief, TRUE_ONLY } from "@/lib/templates";
 import type { VideoLook } from "@/lib/video-prompts";
 
 // Every task falls back to deterministic sample output when Gemini is not configured or fails,
@@ -897,6 +898,23 @@ const CANVAS_REFINE_RULES: Record<CanvasRefine, string> = {
   english: "Rewrite it in English.",
 };
 
+/** The template part of a canvas prompt: each beat with its time, what to film and the line's pattern, then the blanks. */
+function templateLines(t: TemplateBrief, language: string): string[] {
+  const perSecond = language === "Thai" ? 13 : 15;
+  return [
+    "",
+    `The clip template to follow: "${t.name}". Exactly ${t.beats.length} beats (one shot each), in this order and with this timing:`,
+    ...t.beats.map(
+      (b, i) => `${i + 1}. ${b.label}, ${clock(b.from)}-${clock(b.to)}, at most ${(b.to - b.from) * perSecond} characters spoken. Show: ${b.film}. Line, in this pattern: "${b.say}"`,
+    ),
+    "The lines are patterns: rewrite each one as a natural spoken sentence for this product and never print the {braces}.",
+    "{product} is the product's name. The other blanks (the founder's own answers are true: keep their facts and numbers):",
+    ...t.fills.map((f) => `- {${f.key}} (${f.label}): ${f.value ?? (TRUE_ONLY.has(f.key) ? "NOT GIVEN, and only the founder knows it: unless the note says it, write a [placeholder] in its place" : "not given, take it from the product description or the note")}`),
+    "When nobody told you something a line needs (a true story, a customer's words, a result the founder got, a downside), never",
+    `invent it: write a short placeholder in square brackets, in ${language}, saying what the founder should put there.`,
+  ];
+}
+
 /**
  * The Content Canvas prompt: the product, the reference clips, the founder's note and page, one fixed format, and an
  * optional extra line or a one-tap rewrite of the previous version. Grounded: structure is borrowed, never words or
@@ -916,11 +934,16 @@ export function canvasPrompt(o: {
   myChannel?: { handle: string; platform: string; usual: number | null; points: string[] } | null;
   /** AI video prompts only: the look, and the version (a script, or a video to redraw in another look) it starts from. */
   video?: { look: VideoLook; from: unknown } | null;
+  /** The clip template the canvas follows: scripts and video prompts only. A video made from a script follows the script. */
+  template?: TemplateBrief | null;
 }): string {
   const language = o.refine?.kind === "english" ? "English" : languageName(o.locale);
+  const template = followsTemplate(o) ? o.template! : null;
   return [
     `You help a founder make short-form content for THEIR OWN product. Write every field in ${language}.`,
-    ...CANVAS_FORMAT_RULES[o.format](o.goal),
+    ...(template && o.format !== "video"
+      ? [`Write a filmable short-form script of ${template.beats.at(-1)!.to} seconds that follows the founder's clip template below.`]
+      : CANVAS_FORMAT_RULES[o.format](o.goal)),
     o.format === "video" ? VIDEO_LOOK_RULES[o.video?.look ?? "auto"] : "",
     o.goal ? `The founder ${GOAL_BRIEF[o.goal]}.` : "",
     "Borrow the STRUCTURE of the reference clips (hook style, format, pacing, angle), never their words, jokes or footage.",
@@ -929,6 +952,8 @@ export function canvasPrompt(o: {
       : ["Say in each `from` which reference (@handle) a part borrows from (empty when it is new). Make it filmable by the", "founder with a phone."]),
     "Only claim what the product description or the founder's note says, and offer only what they",
     "say: no free trial, discount, price or deadline otherwise (a CTA can still say where to find the product).",
+    "Never invent a personal result or reaction (\"now my English is much clearer\", \"foreigners complimented me\", \"customers love",
+    "it\"): unless the founder told you so, say what the product does for people instead (\"it checks every syllable for you\").",
     NO_MADE_UP_NUMBERS,
     "",
     `Product: ${o.product.name}`,
@@ -938,6 +963,7 @@ export function canvasPrompt(o: {
     o.product.competitors?.length ? `Competitors: ${o.product.competitors.join(", ")}` : "",
     o.note ? `\nThe founder's note (follow it): ${o.note}` : "",
     o.page ? `\nA page the founder added (${o.page.url}): ${o.page.title ?? ""}. ${o.page.description ?? ""} ${o.page.text.slice(0, 1200)}` : "",
+    ...(template ? templateLines(template, language) : []),
     ...(o.myChannel?.points.length
       ? [
           `\nWhat already works on the founder's own ${o.myChannel.platform} channel @${o.myChannel.handle}` +
@@ -980,6 +1006,11 @@ export function canvasPrompt(o: {
     .join("\n");
 }
 
+/** Whether this generation is written from the canvas's template. */
+function followsTemplate(o: Parameters<typeof canvasPrompt>[0]): boolean {
+  return !!o.template && (o.format === "video" ? !o.video?.from : SCRIPT_FORMATS.has(o.format));
+}
+
 const CANVAS_SCHEMAS = {
   script: canvasScriptSchema,
   demo: canvasScriptSchema,
@@ -1004,7 +1035,8 @@ export async function writeCanvas(o: Parameters<typeof canvasPrompt>[0]): Promis
       prompt: canvasPrompt(o),
     });
     const style = o.format === "video" ? { style: o.video?.look ?? "auto" } : {};
-    return keepKnownSources({ format: o.format, ...style, ...output } as CanvasContent, o.refs.map((r) => r.handle));
+    const content = keepKnownSources({ format: o.format, ...style, ...output } as CanvasContent, o.refs.map((r) => r.handle));
+    return followsTemplate(o) ? keepTiming(content, o.template!) : content;
   } catch (e) {
     console.warn("[ai] writeCanvas failed", (e as Error).message);
     return null;

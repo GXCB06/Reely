@@ -23,8 +23,12 @@ import { importClip } from "@/lib/clip-import";
 import { parseClipLink } from "@/lib/clip-link";
 import { recordEvent } from "@/lib/event-log";
 import { EVENT_SOURCES } from "@/lib/events";
+import { getFormat, loadFormatVideos } from "@/lib/formats";
 import { readLink } from "@/lib/link-preview";
 import { createClient } from "@/lib/supabase/server";
+import { parseTemplate, templateById } from "@/lib/templates";
+import { templateBrief } from "@/lib/templates-data";
+import { cut } from "@/lib/utils";
 import { VIDEO_LOOKS, type VideoLook } from "@/lib/video-prompts";
 
 // Every action runs as the signed-in user: RLS keeps canvases and their versions to their owner.
@@ -43,6 +47,52 @@ export async function createCanvasAction(productId: string, clipIds: number[] = 
   const { data, error } = await supabase
     .from("canvases")
     .insert({ product_id: parsed.data.productId, inputs: { clips: [...new Set(parsed.data.clipIds)], note: "", link: null } })
+    .select("id")
+    .single();
+  refresh();
+  return error || !data ? { ok: false as const } : { ok: true as const, id: data.id as string };
+}
+
+const templateInput = z.object({ id: z.string().max(40), fills: z.record(z.string().max(20), z.string().max(400)) });
+
+/** "Use this formula for my product": a new canvas that follows a clip template, with its blanks filled in. */
+export async function canvasFromTemplateAction(productId: string, template: { id: string; fills: Record<string, string> }, title: string) {
+  const parsed = z.object({ productId: uuid, template: templateInput, title: z.string().trim().min(1).max(80) }).safeParse({ productId, template, title });
+  const checked = parsed.success ? parseTemplate(parsed.data.template) : null;
+  if (!parsed.success || !checked) return { ok: false as const };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("canvases")
+    .insert({ product_id: parsed.data.productId, title: parsed.data.title, inputs: { clips: [], note: "", link: null, template: checked } })
+    .select("id")
+    .single();
+  refresh();
+  return error || !data ? { ok: false as const } : { ok: true as const, id: data.id as string, format: templateById(checked.id)!.format };
+}
+
+/** The blanks of a canvas's template, or null to stop using the template. */
+export async function setTemplateAction(canvasId: string, template: { id: string; fills: Record<string, string> } | null) {
+  const parsed = z.object({ canvasId: uuid, template: templateInput.nullable() }).safeParse({ canvasId, template });
+  if (!parsed.success) return { ok: false as const };
+  return { ok: await updateInputs(parsed.data.canvasId, (i) => ({ ...i, template: parsed.data.template && parseTemplate(parsed.data.template) })) };
+}
+
+/** "Use this formula" on an explored format: a new canvas with its example clips and how-to as the note. */
+export async function canvasFromFormatAction(productId: string, seedVideoId: number) {
+  const parsed = z.object({ productId: uuid, seedVideoId: z.number().int().positive() }).safeParse({ productId, seedVideoId });
+  if (!parsed.success) return { ok: false as const };
+  const supabase = await createClient();
+  const found = await getFormat(parsed.data.seedVideoId);
+  if (!found) return { ok: false as const };
+  const best = await loadFormatVideos(found.videoIds);
+  const clips = [...new Set([found.seedVideoId, ...best.flatMap((v) => (v.dbId ? [v.dbId] : []))])].slice(0, 3);
+  const { data, error } = await supabase
+    .from("canvases")
+    .insert({
+      product_id: parsed.data.productId,
+      title: cut(found.data.name, 80),
+      inputs: { clips, note: cut([found.data.name, found.data.howTo, found.data.keepSame].filter(Boolean).join("\n"), NOTE_MAX), link: null },
+    })
     .select("id")
     .single();
   refresh();
@@ -234,7 +284,8 @@ export async function generateAction(
   const nodeDef = board.formats.find((f) => f.id === node);
   const allowed = nodeDef ? nodeClips(nodeDef, canvas.clips.map((c) => c.id)) : canvas.clips.map((c) => c.id);
   const clips = canvas.clips.filter((c) => allowed.includes(c.id));
-  const [refs, page] = await Promise.all([
+  const [template, refs, page] = await Promise.all([
+    canvas.inputs.template ? templateBrief(canvas.inputs.template, parsed.data.lang) : Promise.resolve(null),
     canvasRefs(supabase, clips, parsed.data.lang),
     canvas.inputs.link ? readLink(canvas.inputs.link) : Promise.resolve(null),
   ]);
@@ -250,6 +301,7 @@ export async function generateAction(
     refine: previous ? { kind: parsed.data.refine!.kind, previous: previous.content } : null,
     myChannel: canvas.inputs.useMyChannel ? canvas.myChannel : null,
     video: { look: parsed.data.video?.look ?? (previous?.content.format === "video" ? previous.content.style : "auto"), from: from?.content ?? null },
+    template,
   });
   if (!content) return { ok: false as const, error: "failed" as const };
 
@@ -281,7 +333,7 @@ export async function generateAction(
     await recordEvent(supabase, {
       name: "canvas_generate",
       source: "canvas",
-      props: { format: content.format, refine: parsed.data.refine?.kind ?? null, clips: clips.length, board: node !== MAIN_NODE, ...(content.format === "video" ? { look: content.style, fromScript: !!from } : {}) },
+      props: { format: content.format, refine: parsed.data.refine?.kind ?? null, clips: clips.length, board: node !== MAIN_NODE, ...(content.format === "video" ? { look: content.style, fromScript: !!from } : {}), template: canvas.inputs.template?.id ?? null },
     });
   }
   refresh();

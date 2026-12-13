@@ -64,6 +64,7 @@ lib/did-it-work.ts            # "Did it work?": match a canvas version to the po
 lib/today.ts                  # Today page: new breakouts (7 days) from tracked accounts + followed topics → 3-5 ideas
 lib/feed.ts                   # the feed (/app/today): tabs, search phrases, picking rules, build steps (pure); data in lib/feed-data.ts, built by app/api/feed
 lib/formats.ts                # format explorer: same sound + format search → topics, sounds, stage (lib/format-stats.ts)
+lib/templates.ts              # clip templates (/app/formats): structure, blanks, "does it work on my channel?" (pure); words in messages `templates.items`, data in lib/templates-data.ts
 lib/search-settings.ts        # time window, minimum views, caption language (shared by client and server)
 lib/thumbs.ts                 # copies covers to the public `thumbs` storage bucket (vendor links expire in 5-23 h)
 vercel.json                   # functions run in sin1 (Singapore), next to Supabase
@@ -203,6 +204,11 @@ The app only talks to adapters (via `lib/adapters/index.ts`), never to vendor AP
     over the account's cached posts (40 at most, 8 covers) for one product, only when the button is pressed. Kept in
     `channel_recipes` until the account has newer posts. Every point and idea cites hits (`orderForRecipe` labels only those, `resolveRecipe` drops the rest);
     the typical length is measured, not written by the AI. Ideas borrow habits, never the channel's words or footage.
+26. Clip templates (`/app/formats`, v0.4 round 4): written by us in `lib/templates.ts` + `messages/*.json`, so browsing costs
+    nothing. "Write this clip for me" opens a canvas with `inputs.template` and makes one generation (rule 22). What only the
+    founder knows (`TRUE_ONLY`: a real result, their story, a downside) is never made up: the script shows a [placeholder].
+    "Works on your channel" reads stored posts and tags only, from 3+ posts (`evidenceFor`). Templates' words stay out of the
+    browser bundle (`clientMessages` in app/[locale]/layout.tsx).
 
 ## Security rules
 
