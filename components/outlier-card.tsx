@@ -200,15 +200,17 @@ export async function OutlierCard({
           </div>
         )}
         {video.dbId && (
-          <div className="flex items-center justify-between gap-2 pt-1">
+          // Narrow cards (the tracking strip, two columns on a phone) show the format link as an icon, so the row fits.
+          <div className="@container -mx-1.5 flex items-center justify-between gap-1 pt-1">
             <Link
+              aria-label={t("format")}
               href={`/app/format/${video.dbId}`}
               title={t("formatTip")}
               className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <Layers className="size-3.5" /> {t("format")}
+              <Layers className="size-3.5" /> <span className="hidden @[14rem]:inline">{t("format")}</span>
             </Link>
-            <span className="flex items-center">
+            <span className="flex shrink-0 items-center">
               <AddToCanvas videoId={video.dbId} compact />
               <SaveButton videoId={video.dbId} initialSaved={saved} />
             </span>

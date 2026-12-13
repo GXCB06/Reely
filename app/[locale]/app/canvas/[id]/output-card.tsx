@@ -1,32 +1,47 @@
 "use client";
 
-import { Check, Copy, FileText, Loader2, ThumbsDown, ThumbsUp, Wand2 } from "lucide-react";
+import { Clapperboard, FileText, Loader2, ThumbsDown, ThumbsUp, Wand2 } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { CANVAS_REFINES, type CanvasContent, type CanvasRefine, contentText, SCRIPT_FORMATS } from "@/lib/canvas";
 import type { CanvasOutput } from "@/lib/canvas-data";
+import { assistantPack, type VideoLook } from "@/lib/video-prompts";
 import { generateAction, saveScriptAction, voteOutputAction } from "../actions";
 import { PostedStrip } from "./posted";
+import { CopyChip, LookChips, useVideoLabels, VideoShots } from "./video-shots";
 
-/** One version: the content for its format, then Copy, Save to scripts, one-tap rewrites and 👍/👎. */
-export function OutputCard({ canvasId, output, perDay }: { canvasId: string; output: CanvasOutput; perDay: number }) {
+/** What the copied brief for Claude says about the product. */
+export type PackProduct = { name: string; description: string | null; audience: string | null };
+
+/**
+ * One version: the content for its format, then Copy, Save to scripts, one-tap rewrites and 👍/👎. A script can become
+ * AI video prompts, and a video version can be redone in another look.
+ */
+export function OutputCard({ canvasId, output, perDay, product }: { canvasId: string; output: CanvasOutput; perDay: number; product: PackProduct }) {
   const t = useTranslations("canvas");
   const format = useFormatter();
   // An explicit "now" (from the provider) keeps relative times the same on the server and in the browser.
   const now = useNow();
   const locale = useLocale();
   const router = useRouter();
-  const [copied, setCopied] = useState(false);
+  const videoLabels = useVideoLabels();
+  const [picking, setPicking] = useState(false);
+  const [making, setMaking] = useState(false);
   const [refining, setRefining] = useState<CanvasRefine | null>(null);
   const [pending, start] = useTransition();
   const c = output.content;
 
-  function copy() {
-    void navigator.clipboard.writeText(contentText(c, (b) => t(`beat.${b}`))).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+  function makeVideo(look: VideoLook) {
+    setMaking(true);
+    start(async () => {
+      const res = await generateAction(canvasId, "video", "", locale, null, null, { look, fromOutputId: output.id });
+      setMaking(false);
+      if (!res.ok) return void toast.error(res.error === "limit" ? t("limit", { n: perDay }) : t("failed"));
+      setPicking(false);
+      toast.success(t("video.made"));
+      router.refresh();
     });
   }
 
@@ -58,12 +73,23 @@ export function OutputCard({ canvasId, output, perDay }: { canvasId: string; out
       <Content c={c} />
       <PostedStrip output={output} />
       <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-        <button type="button" onClick={copy} className="chip">
-          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? t("copied") : t("copy")}
-        </button>
+        <CopyChip text={contentText(c, (b) => t(`beat.${b}`), videoLabels)} label={c.format === "video" ? t("video.copyAll") : t("copy")} />
+        {c.format === "video" && (
+          <span title={t("video.packTip")}>
+            <CopyChip
+              text={assistantPack(c, product, { ...videoLabels, intro: t("video.packIntro"), product: t("product"), plan: t("video.packPlan") })}
+              label={t("video.pack")}
+            />
+          </span>
+        )}
         {SCRIPT_FORMATS.has(c.format) && (
           <button type="button" disabled={pending} onClick={() => act(() => saveScriptAction(output.id, locale), t("scriptSaved"))} className="chip">
             <FileText className="size-3.5" /> {t("saveScript")}
+          </button>
+        )}
+        {SCRIPT_FORMATS.has(c.format) && (
+          <button type="button" disabled={pending} aria-expanded={picking} onClick={() => setPicking(!picking)} className={`chip ${picking ? "chip-on" : ""}`}>
+            <Clapperboard className="size-3.5" /> {t("video.fromScript")}
           </button>
         )}
         <span className="ml-auto inline-flex gap-1">
@@ -89,17 +115,32 @@ export function OutputCard({ canvasId, output, perDay }: { canvasId: string; out
           </button>
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <Wand2 className="size-3.5" /> {t("refine")}
-        </span>
-        {CANVAS_REFINES.map((k) => (
-          <button key={k} type="button" disabled={pending} onClick={() => refine(k)} className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50">
-            {refining === k && <Loader2 className="mr-1 inline size-3 animate-spin" />}
-            {t(`refines.${k}`)}
-          </button>
-        ))}
-      </div>
+      {(picking || c.format === "video") && (
+        <LookChips
+          value={c.format === "video" ? c.style : null}
+          disabled={pending}
+          onPick={makeVideo}
+          label={c.format === "video" ? t("video.redo") : t("video.pickLook")}
+        />
+      )}
+      {making && (
+        <p role="status" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Loader2 className="size-3.5 animate-spin" /> {t("generating")}
+        </p>
+      )}
+      {c.format !== "video" && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <Wand2 className="size-3.5" /> {t("refine")}
+          </span>
+          {CANVAS_REFINES.map((k) => (
+            <button key={k} type="button" disabled={pending} onClick={() => refine(k)} className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50">
+              {refining === k && <Loader2 className="mr-1 inline size-3 animate-spin" />}
+              {t(`refines.${k}`)}
+            </button>
+          ))}
+        </div>
+      )}
     </article>
   );
 }
@@ -195,6 +236,8 @@ function Content({ c }: { c: CanvasContent }) {
           )}
         </div>
       );
+    case "video":
+      return <VideoShots c={c} />;
     case "caption":
       return (
         <ol className="space-y-2">

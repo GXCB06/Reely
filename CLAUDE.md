@@ -58,6 +58,7 @@ lib/plan.ts                   # 7-day plan per product (content_plans): 👍 + s
 lib/account-analysis.ts       # My channels maths (pure): snapshot, hit rate, posting pattern, monthly usual; data in lib/own-accounts.ts, pages app/[locale]/app/me
 lib/channel-recipe.ts         # "Make clips like this channel": what works on a tracked account → 5 ideas (pure); data in lib/channel-recipe-data.ts
 lib/canvas.ts                 # Content Canvas formats, inputs, copy text (pure); data in lib/canvas-data.ts, prompt `canvasPrompt` / `writeCanvas` in lib/ai/tasks.ts, pages app/[locale]/app/canvas
+lib/video-prompts.ts          # "AI video prompts" canvas format: looks, the prompt per shot, copy text and the brief for Claude (pure)
 lib/canvas-board.ts           # Canvas board view (Steps | Board): format nodes with their own clips, layout (pure); React Flow (@xyflow/react) in app/[locale]/app/canvas/[id]/board-view.tsx
 lib/did-it-work.ts            # "Did it work?": match a canvas version to the post made from it, its result vs the channel's usual (pure)
 lib/today.ts                  # Today page: new breakouts (7 days) from tracked accounts + followed topics → 3-5 ideas
@@ -174,7 +175,9 @@ The app only talks to adapters (via `lib/adapters/index.ts`), never to vendor AP
 22. Content Canvas (`/app/canvas`, v0.3 Part A): one AI call per generation or one-tap rewrite, **no credits**, at most
     `CANVAS_PER_DAY` (40) per person per rolling 24 h. It reads only what is stored (captions, cached breakdowns, transcripts
     already read); a pasted clip link follows rule 19, and "Read what the clip says" stays on the video page (rule 6). No
-    AI video, voice or image generation (paid providers).
+    AI video, voice or image generation (paid providers). The "video" format (v0.4 round 3) only writes **text**: a script or
+    the references as 3-8 shots, each with an English prompt to paste into any AI video tool. Shots of the product, its
+    screen or its effect are always "film this", never an AI prompt (`CANVAS_FORMAT_RULES.video`, `cleanVideo`).
 23. My channels (`/app/me`, v0.3 Part B): a founder's own public accounts, at most 3 per product (`own_accounts`). One
     deeper read when a channel is added (`addOwnAccount`: TikTok 4 pages = 4 credits via `tiktokProfileVideos`, Instagram
     3 pages = 3 credits, YouTube free), then only the normal 24-hour refresh of rule 5 when its page is opened. Posts live

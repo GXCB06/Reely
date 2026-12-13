@@ -9,6 +9,7 @@ import {
   CANVAS_REFINES,
   type CanvasContent,
   INSTRUCTIONS_MAX,
+  isScript,
   MAX_CLIPS,
   NOTE_MAX,
   parseInputs,
@@ -24,6 +25,7 @@ import { recordEvent } from "@/lib/event-log";
 import { EVENT_SOURCES } from "@/lib/events";
 import { readLink } from "@/lib/link-preview";
 import { createClient } from "@/lib/supabase/server";
+import { VIDEO_LOOKS, type VideoLook } from "@/lib/video-prompts";
 
 // Every action runs as the signed-in user: RLS keeps canvases and their versions to their owner.
 
@@ -196,12 +198,14 @@ const generateInput = z.object({
   lang,
   refine: z.object({ outputId: uuid, kind: z.enum(CANVAS_REFINES) }).nullable(),
   nodeId: z.string().regex(NODE_ID).nullable(),
+  video: z.object({ look: z.enum(VIDEO_LOOKS), fromOutputId: uuid.nullable() }).nullable(),
 });
 
 /**
  * One generation: the canvas's product, clips, note and page into one fixed format (one AI call, no credits), or a
  * one-tap rewrite of an earlier version. Every version is kept. On the board, `nodeId` runs one format node with its
- * own clips, and the new version hangs off that node (a rewrite stays on its original's node).
+ * own clips, and the new version hangs off that node (a rewrite stays on its original's node). `video` is for AI video
+ * prompts: the look, and the script (or video version) they are made from.
  */
 export async function generateAction(
   canvasId: string,
@@ -210,8 +214,9 @@ export async function generateAction(
   locale: string,
   refine: { outputId: string; kind: string } | null = null,
   nodeId: string | null = null,
+  video: { look: VideoLook; fromOutputId: string | null } | null = null,
 ) {
-  const parsed = generateInput.safeParse({ canvasId, format, instructions, lang: locale, refine, nodeId });
+  const parsed = generateInput.safeParse({ canvasId, format, instructions, lang: locale, refine, nodeId, video });
   if (!parsed.success) return { ok: false as const, error: "invalid" as const };
   const supabase = await createClient();
   if (!(await underDailyCap(supabase))) return { ok: false as const, error: "limit" as const };
@@ -219,9 +224,13 @@ export async function generateAction(
   if (!canvas) return { ok: false as const, error: "invalid" as const };
   const previous = parsed.data.refine ? canvas.outputs.find((o) => o.id === parsed.data.refine!.outputId) : null;
   if (parsed.data.refine && !previous) return { ok: false as const, error: "invalid" as const };
+  const fromId = parsed.data.format === "video" ? parsed.data.video?.fromOutputId : null;
+  const from = fromId ? canvas.outputs.find((o) => o.id === fromId) : null;
+  if (fromId && !(from && (isScript(from.content) || from.content.format === "video"))) return { ok: false as const, error: "invalid" as const };
 
   const board = parseBoard(canvas.inputs.board, parsed.data.format);
-  const node = previous ? outputNode(board, previous.id) : (parsed.data.nodeId ?? MAIN_NODE);
+  const source = previous ?? from;
+  const node = source ? outputNode(board, source.id) : (parsed.data.nodeId ?? MAIN_NODE);
   const nodeDef = board.formats.find((f) => f.id === node);
   const allowed = nodeDef ? nodeClips(nodeDef, canvas.clips.map((c) => c.id)) : canvas.clips.map((c) => c.id);
   const clips = canvas.clips.filter((c) => allowed.includes(c.id));
@@ -240,6 +249,7 @@ export async function generateAction(
     locale: parsed.data.lang,
     refine: previous ? { kind: parsed.data.refine!.kind, previous: previous.content } : null,
     myChannel: canvas.inputs.useMyChannel ? canvas.myChannel : null,
+    video: { look: parsed.data.video?.look ?? (previous?.content.format === "video" ? previous.content.style : "auto"), from: from?.content ?? null },
   });
   if (!content) return { ok: false as const, error: "failed" as const };
 
@@ -271,7 +281,7 @@ export async function generateAction(
     await recordEvent(supabase, {
       name: "canvas_generate",
       source: "canvas",
-      props: { format: content.format, refine: parsed.data.refine?.kind ?? null, clips: clips.length, board: node !== MAIN_NODE },
+      props: { format: content.format, refine: parsed.data.refine?.kind ?? null, clips: clips.length, board: node !== MAIN_NODE, ...(content.format === "video" ? { look: content.style, fromScript: !!from } : {}) },
     });
   }
   refresh();

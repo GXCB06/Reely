@@ -1236,6 +1236,10 @@
         "name": "Shop review / unboxing",
         "hint": "Hook → demo → proof → basket CTA"
       },
+      "video": {
+        "name": "AI video prompts",
+        "hint": "Shot by shot, ready to paste into any AI video tool"
+      },
       "brief": {
         "name": "Influencer brief",
         "hint": "Shots, lines and what to avoid, ready to send to a creator"
@@ -1244,6 +1248,36 @@
         "name": "Caption + hashtags",
         "hint": "For a clip you already filmed (describe it in the note)"
       }
+    },
+    "video": {
+      "fromScript": "Turn into video prompts",
+      "pickLook": "Pick a look to start:",
+      "redo": "Redo in another look:",
+      "made": "Video prompts ready, as your newest version",
+      "look": "Look",
+      "looks": {
+        "auto": "Let AI pick",
+        "real": "Looks filmed",
+        "blocks3d": "Blocky 3D",
+        "drawn": "Cartoon / stickmen",
+        "map": "Maps",
+        "simulation": "3D simulation",
+        "graphic": "Graphics"
+      },
+      "how": "Paste the prompts one shot at a time into your AI video tool, then edit the clips together. Add the voice and on-screen text in your editing app: AI tools often misspell text. Film or screen-record the shots marked “film this” yourself.",
+      "shot": "Shot {n} · {seconds} s",
+      "ai": "Made by AI",
+      "real": "Film this",
+      "voice": "Voice",
+      "onScreen": "On-screen text",
+      "prompt": "Prompt",
+      "copyPrompt": "Copy prompt",
+      "copyAll": "Copy every shot",
+      "pack": "Copy a brief for Claude",
+      "packTip": "Have Claude? Paste this and ask it for an animation, a storyboard or subtitles.",
+      "packPlan": "Video plan",
+      "packIntro": "Help me make a vertical 9:16 short video from the plan below. If you can write and run code, build it as an animation, shot by shot at the given lengths, in the look the prompts describe. If you can't, make a storyboard and a subtitle file (SRT) from the voice lines instead. Leave a gap for the shots marked “film this”: I'll add my own footage. Use the voice lines word for word, and don't add numbers, reviews or promises that aren't in the plan.",
+      "disclose": "If the AI footage looks real, turn on the AI-content label when you post."
     },
     "instructions": "Extra instructions (optional)",
     "instructionsPlaceholder": "e.g. film it at the counter, mention the free trial",

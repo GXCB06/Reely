@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentText, formatsFor, keepKnownSources, MAX_CLIPS, parseInputs } from "./canvas";
+import { CANVAS_FORMATS, contentText, formatsFor, keepKnownSources, MAX_CLIPS, parseInputs } from "./canvas";
 
 describe("parseInputs", () => {
   it("keeps valid clip ids once, up to the limit, and trims the note and link", () => {
@@ -27,7 +27,7 @@ describe("formatsFor", () => {
     expect(formatsFor("startup")[0]).toBe("demo");
     expect(formatsFor("sell")[0]).toBe("shopReview");
     expect(formatsFor(null)[0]).toBe("script");
-    expect(new Set(formatsFor("startup")).size).toBe(6);
+    expect(new Set(formatsFor("startup")).size).toBe(CANVAS_FORMATS.length);
   });
 });
 

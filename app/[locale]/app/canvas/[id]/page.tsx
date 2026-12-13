@@ -28,6 +28,7 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
   const choices = await clipChoices(supabase, canvas.product.id);
   const p = canvas.product;
   const formats = formatsFor(p.goal);
+  const packProduct = { name: p.name, description: p.description, audience: p.audience };
 
   const productCard = (
     <section className="space-y-1 rounded-3xl border bg-card p-4 text-sm">
@@ -68,7 +69,7 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
                 {channelCard}
                 {inputsCard}
               </div>
-              <CanvasOutput canvasId={canvas.id} formats={formats} outputs={canvas.outputs} perDay={CANVAS_PER_DAY} hasClips={canvas.clips.length > 0} />
+              <CanvasOutput canvasId={canvas.id} formats={formats} outputs={canvas.outputs} perDay={CANVAS_PER_DAY} hasClips={canvas.clips.length > 0} product={packProduct} />
             </div>
           }
           inputs={
@@ -80,7 +81,7 @@ export default async function CanvasPage({ params }: PageProps<"/[locale]/app/ca
           board={
             <BoardView
               canvasId={canvas.id}
-              productName={p.name}
+              product={packProduct}
               note={canvas.inputs.note}
               clips={canvas.clips}
               channel={canvas.myChannel}

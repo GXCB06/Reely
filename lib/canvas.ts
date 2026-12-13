@@ -2,8 +2,9 @@
 // formats. Not a chat: each generation is a format, the inputs and an optional extra line. Pure (client and server).
 import type { CanvasBrief, CanvasCaption, CanvasHooks, CanvasScript } from "@/lib/ai/schemas";
 import type { Goal } from "@/lib/goals";
+import { cleanVideo, type VideoContent, type VideoLabels, videoText } from "@/lib/video-prompts";
 
-export const CANVAS_FORMATS = ["script", "hooks", "demo", "shopReview", "brief", "caption"] as const;
+export const CANVAS_FORMATS = ["script", "hooks", "demo", "shopReview", "video", "brief", "caption"] as const;
 export type CanvasFormat = (typeof CANVAS_FORMATS)[number];
 
 /** One-tap rewrites of a version (one AI call each). */
@@ -46,7 +47,11 @@ export type CanvasContent =
   | ({ format: "script" | "demo" | "shopReview" } & CanvasScript)
   | ({ format: "hooks" } & CanvasHooks)
   | ({ format: "brief" } & CanvasBrief)
-  | ({ format: "caption" } & CanvasCaption);
+  | ({ format: "caption" } & CanvasCaption)
+  | VideoContent;
+
+/** The script a video version is made from: any script format. */
+export const isScript = (c: CanvasContent): c is Extract<CanvasContent, { beats: unknown }> => SCRIPT_FORMATS.has(c.format);
 
 /**
  * Every `from` names a reference clip actually on the canvas: a handle the AI made up (seen live: the product's own
@@ -66,13 +71,21 @@ export function keepKnownSources(c: CanvasContent, handles: string[]): CanvasCon
       return { ...c, from: [...new Set(c.from.map(fix).filter(Boolean))] };
     case "caption":
       return c;
+    case "video":
+      return cleanVideo(c);
   }
 }
 
 const tags = (h: string[]) => h.map((t) => (t.startsWith("#") ? t : `#${t}`)).join(" ");
 
-/** A version as plain text, for Copy (pasted into notes, LINE or a doc). `label` names a beat in the user's language. */
-export function contentText(c: CanvasContent, label: (beat: string) => string = (b) => b): string {
+/** Plain names for a video version's parts, when the caller has no translations. */
+const VIDEO_LABELS: VideoLabels = { shot: (n, s) => `${n}. (${s}s)`, real: "film this", voice: "Voice", onScreen: "Text", prompt: "Prompt" };
+
+/**
+ * A version as plain text, for Copy (pasted into notes, LINE or a doc). `label` names a beat and `video` a video
+ * version's parts in the user's language.
+ */
+export function contentText(c: CanvasContent, label: (beat: string) => string = (b) => b, video: VideoLabels = VIDEO_LABELS): string {
   switch (c.format) {
     case "script":
     case "demo":
@@ -100,6 +113,8 @@ export function contentText(c: CanvasContent, label: (beat: string) => string = 
       ].join("\n");
     case "caption":
       return c.options.map((o, i) => `${i + 1}. ${o.caption}\n${tags(o.hashtags)}`).join("\n\n");
+    case "video":
+      return videoText(c, video);
   }
 }
 
@@ -116,5 +131,7 @@ export function versionText(c: CanvasContent): string {
       return [c.title, c.summary, ...c.shots.map((s) => s.line)].join(" ");
     case "caption":
       return c.options.map((o) => o.caption).join(" ");
+    case "video":
+      return [c.title, c.caption, ...c.shots.map((s) => s.voiceover)].join(" ");
   }
 }

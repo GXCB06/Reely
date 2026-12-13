@@ -48,6 +48,7 @@ import {
   canvasCaptionSchema,
   canvasHooksSchema,
   canvasScriptSchema,
+  canvasVideoSchema,
   type ChannelAuditOutput,
   channelAuditSchema,
   type ChannelRecipeOutput,
@@ -58,6 +59,7 @@ import {
 import type { FeedRating, TrendKind } from "@/lib/feed";
 import { HOOK_TYPES, POST_FORMATS } from "@/lib/account-analysis";
 import { type CanvasContent, type CanvasFormat, type CanvasRefine, keepKnownSources } from "@/lib/canvas";
+import type { VideoLook } from "@/lib/video-prompts";
 
 // Every task falls back to deterministic sample output when Gemini is not configured or fails,
 // so the app keeps working (and costs nothing) during development.
@@ -858,6 +860,33 @@ const CANVAS_FORMAT_RULES: Record<CanvasFormat, (goal: Goal | null) => string[]>
     "Write 3 different post captions (1-2 sentences each, up to 6 relevant hashtags) for a clip the founder already filmed,",
     "described in their note.",
   ],
+  video: () => [
+    "Plan a vertical short video of 15-45 seconds as 3-8 shots for an AI video tool that makes one short clip at a time.",
+    "Each shot is one place and one action, 3-8 seconds, and its voiceover must fit when read aloud (about 12 Thai",
+    "characters or 2.5 English words a second). The first shot stops the scroll; the last one says what to do next.",
+    "source is real ONLY for the actual product, its packaging, the app's own screen, or the product's effect (its texture,",
+    "how it looks on skin, the finished result): an invented effect would be a false ad, and tools get products wrong, so the",
+    "founder films or screen-records it. That is 1 shot, 2 at most. EVERY other shot is ai, above all any",
+    "shot with people: nobody has to show their face, so a person talking, reacting, smiling or pointing (the founder too)",
+    "becomes the recurring character in an ai shot that acts the line out instead of talking to the camera.",
+    "An ai shot never shows the product or its effect: show the problem, the situation, the feeling or a picture of the idea.",
+    "Make every ai shot a small event in a real, specific place (a noodle stall at lunch, a crowded BTS train, a video call),",
+    "with something that changes in it: never a character posing on an empty background.",
+    "`look`, `cast` and `prompt` are in English (the tools follow it best); everything else is in the language above.",
+    "In those three, name no brand, app, game, film, living artist or real person, and ask for no text, speech or logos.",
+    "Never present an invented customer, review or before-and-after as real.",
+  ],
+};
+
+/** What each look means to the AI. Described, never by a game's, studio's or artist's name. */
+const VIDEO_LOOK_RULES: Record<VideoLook, string> = {
+  auto: "Pick the visual style that fits the product and the reference clips best, and keep it for the whole video.",
+  real: "Visual style: realistic, filmed with a phone in everyday Thai places, natural light.",
+  blocks3d: "Visual style: a toy-like 3D world of simple blocky characters, told as a little story.",
+  drawn: "Visual style: hand-drawn 2D, simple stickmen or paper cut-outs with clear emotions, told as a little story.",
+  map: "Visual style: animated maps, satellite-like views and places that the camera flies over to explain something.",
+  simulation: "Visual style: a realistic 3D simulation that shows how something works or what would happen if.",
+  graphic: "Visual style: moving infographic shapes, collage and icons with bold flat colours (no written text).",
 };
 
 const CANVAS_REFINE_RULES: Record<CanvasRefine, string> = {
@@ -885,15 +914,20 @@ export function canvasPrompt(o: {
   refine?: { kind: CanvasRefine; previous: unknown } | null;
   /** What works on the founder's own channel (My channels audit), when they keep it on. */
   myChannel?: { handle: string; platform: string; usual: number | null; points: string[] } | null;
+  /** AI video prompts only: the look, and the version (a script, or a video to redraw in another look) it starts from. */
+  video?: { look: VideoLook; from: unknown } | null;
 }): string {
   const language = o.refine?.kind === "english" ? "English" : languageName(o.locale);
   return [
     `You help a founder make short-form content for THEIR OWN product. Write every field in ${language}.`,
     ...CANVAS_FORMAT_RULES[o.format](o.goal),
+    o.format === "video" ? VIDEO_LOOK_RULES[o.video?.look ?? "auto"] : "",
     o.goal ? `The founder ${GOAL_BRIEF[o.goal]}.` : "",
-    "Borrow the STRUCTURE of the reference clips (hook style, format, pacing, angle), never their words, jokes or footage,",
-    "and say in each `from` which reference (@handle) a part borrows from (empty when it is new). Make it filmable by the",
-    "founder with a phone. Only claim what the product description or the founder's note says, and offer only what they",
+    "Borrow the STRUCTURE of the reference clips (hook style, format, pacing, angle), never their words, jokes or footage.",
+    ...(o.format === "video"
+      ? []
+      : ["Say in each `from` which reference (@handle) a part borrows from (empty when it is new). Make it filmable by the", "founder with a phone."]),
+    "Only claim what the product description or the founder's note says, and offer only what they",
     "say: no free trial, discount, price or deadline otherwise (a CTA can still say where to find the product).",
     NO_MADE_UP_NUMBERS,
     "",
@@ -929,6 +963,15 @@ export function canvasPrompt(o: {
         .join("\n"),
     ),
     o.instructions ? `\nExtra from the founder: ${o.instructions}` : "",
+    ...(o.format === "video" && o.video?.from
+      ? [
+          "",
+          `The version to turn into shots (JSON): ${JSON.stringify(o.video.from).slice(0, 5000)}`,
+          "Keep its story, order and spoken lines word for word: split a long line over two shots, add no new claims. Its visuals",
+          "were meant for a phone camera: invent new ones that fit the visual style and the source rule above. If it is already",
+          "a list of shots (it has `shots`), keep every shot, its seconds, source and line, and rewrite only look, cast, scene and prompt.",
+        ]
+      : []),
     ...(o.refine
       ? ["", `The previous version (JSON): ${JSON.stringify(o.refine.previous).slice(0, 4000)}`, `Rewrite it: ${CANVAS_REFINE_RULES[o.refine.kind]} Keep everything else.`]
       : []),
@@ -944,6 +987,7 @@ const CANVAS_SCHEMAS = {
   hooks: canvasHooksSchema,
   brief: canvasBriefSchema,
   caption: canvasCaptionSchema,
+  video: canvasVideoSchema,
 } as const;
 
 /** One canvas generation (one AI call). Null when the AI is unavailable or fails: the canvas shows an error, never a sample. */
@@ -959,7 +1003,8 @@ export async function writeCanvas(o: Parameters<typeof canvasPrompt>[0]): Promis
       output: Output.object({ schema: CANVAS_SCHEMAS[o.format] as typeof canvasScriptSchema }),
       prompt: canvasPrompt(o),
     });
-    return keepKnownSources({ format: o.format, ...output } as CanvasContent, o.refs.map((r) => r.handle));
+    const style = o.format === "video" ? { style: o.video?.look ?? "auto" } : {};
+    return keepKnownSources({ format: o.format, ...style, ...output } as CanvasContent, o.refs.map((r) => r.handle));
   } catch (e) {
     console.warn("[ai] writeCanvas failed", (e as Error).message);
     return null;

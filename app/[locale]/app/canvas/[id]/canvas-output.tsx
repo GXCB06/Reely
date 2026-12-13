@@ -7,8 +7,10 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { type CanvasFormat, INSTRUCTIONS_MAX } from "@/lib/canvas";
 import type { CanvasOutput as Output } from "@/lib/canvas-data";
+import type { VideoLook } from "@/lib/video-prompts";
 import { generateAction } from "../actions";
-import { OutputCard } from "./output-card";
+import { OutputCard, type PackProduct } from "./output-card";
+import { LookChips } from "./video-shots";
 
 /** Steps 2 and 3: pick a format, add an optional line, generate; then every version, newest first. */
 export function CanvasOutput({
@@ -17,23 +19,26 @@ export function CanvasOutput({
   outputs,
   perDay,
   hasClips,
+  product,
 }: {
   canvasId: string;
   formats: CanvasFormat[];
   outputs: Output[];
   perDay: number;
   hasClips: boolean;
+  product: PackProduct;
 }) {
   const t = useTranslations("canvas");
   const locale = useLocale();
   const router = useRouter();
   const [format, setFormat] = useState<CanvasFormat>(outputs[0]?.format ?? formats[0]);
   const [instructions, setInstructions] = useState("");
+  const [look, setLook] = useState<VideoLook>("auto");
   const [pending, start] = useTransition();
 
   function generate() {
     start(async () => {
-      const res = await generateAction(canvasId, format, instructions.trim(), locale);
+      const res = await generateAction(canvasId, format, instructions.trim(), locale, null, null, format === "video" ? { look, fromOutputId: null } : null);
       if (!res.ok) return void toast.error(res.error === "limit" ? t("limit", { n: perDay }) : t("failed"));
       router.refresh();
     });
@@ -67,6 +72,7 @@ export function CanvasOutput({
             </button>
           ))}
         </div>
+        {format === "video" && <LookChips value={look} onPick={setLook} label={t("video.look")} />}
         <label className="block text-xs text-muted-foreground">
           {t("instructions")}
           <input
@@ -97,7 +103,7 @@ export function CanvasOutput({
         {outputs.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noVersions")}</p>
         ) : (
-          outputs.map((o) => <OutputCard key={o.id} canvasId={canvasId} output={o} perDay={perDay} />)
+          outputs.map((o) => <OutputCard key={o.id} canvasId={canvasId} output={o} perDay={perDay} product={product} />)
         )}
       </section>
     </div>

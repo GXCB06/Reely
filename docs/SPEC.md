@@ -42,6 +42,11 @@ how to use its idea. Cost: CLAUDE.md rule 24.
 works there (subject, opening, format, look, call to action, typical length), each point with the posts that show it, then 5
 ideas for the chosen product, each opening in the Canvas with its source clips. Cost: CLAUDE.md rule 25.
 
+**AI video prompts (v0.4 round 3):** a Canvas format, also one tap from any script version. The script becomes 3-8 shots in
+one look (looks filmed, blocky 3D, cartoon, maps, 3D simulation, graphics): what happens, the line to say, on-screen text
+and an English prompt to paste into any AI video tool; the product itself is marked "film this". Copy one prompt, every
+shot, or a brief to paste into Claude. A version can be redone in another look. No video is made in Reely.
+
 **Today's ideas (top of the feed):** the daily reason to come back. Built on the first visit of the day from
 tracked accounts and up to 2 followed topics ("Follow this topic daily" on a research), last 7 days only,
 skipping videos suggested in the last 14 days → 3-5 "post this today" ideas with a hook and an angle for
@@ -93,7 +98,7 @@ All routes live under `/[locale]` (`th` default, `en`).
 | Account detail | `/app/tracking/[platform]/[handle]` | Usual views, "Make clips like this channel", recent posts, breakouts highlighted |
 | Saved | `/app/saved` | Saved videos |
 | My channels | `/app/me`, `/app/me/[platform]/[handle]` | The founder's own public accounts (v0.3): snapshot, hit rate, hits vs their own normal, when they post, usual views by month |
-| Canvas | `/app/canvas`, `/app/canvas/[id]` | Content Canvas (v0.3): reference clips + product + note → a fixed format (script, 3 hooks, product demo, shop review, influencer brief, caption), every version kept |
+| Canvas | `/app/canvas`, `/app/canvas/[id]` | Content Canvas (v0.3): reference clips + product + note → a fixed format (script, 3 hooks, product demo, shop review, AI video prompts, influencer brief, caption), every version kept |
 
 Visual reference: the Lovable design (screenshots in `/docs/design`). Use shadcn/ui components; do not
 copy Virlo's name, logo, wording or assets.

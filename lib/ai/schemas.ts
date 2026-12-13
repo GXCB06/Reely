@@ -422,6 +422,32 @@ export const canvasCaptionSchema = z.object({
     .length(3),
 });
 
+/** "AI video prompts" (v0.4 round 3). The look and cast are added to every shot's prompt in lib/video-prompts.ts. */
+export const canvasVideoSchema = z.object({
+  title: z.string().describe("Working title for the video, max 8 words"),
+  look: z.string().describe("English. The visual style of the whole video in one sentence: medium, colours, light, camera feel"),
+  cast: z
+    .string()
+    .describe("English. The character or object that comes back in several shots, described so a tool draws it the same each time (age, clothes, colours). Empty when nothing repeats"),
+  shots: z
+    .array(
+      z.object({
+        source: z.enum(["ai", "real"]).describe("real = the founder must film or screen-record this one"),
+        seconds: z.number().int().min(3).max(8),
+        scene: z.string().describe("What happens in the shot, one short sentence; for a real shot, what to film or record"),
+        prompt: z
+          .string()
+          .describe("English, 25-60 words, for an AI video tool: subject, one clear action, setting, camera move, light, ambient sound. Not the style or the 9:16 format. Empty for a real shot"),
+        voiceover: z.string().describe("The line said over this shot, or empty"),
+        onScreen: z.string().describe("Short text to add in the editing app, or empty"),
+      }),
+    )
+    .min(3)
+    .max(8),
+  caption: z.string().describe("Post caption, 1-2 sentences, with no hashtags"),
+});
+export type CanvasVideo = z.infer<typeof canvasVideoSchema>;
+
 export type CanvasScript = z.infer<typeof canvasScriptSchema>;
 export type CanvasHooks = z.infer<typeof canvasHooksSchema>;
 export type CanvasBrief = z.infer<typeof canvasBriefSchema>;

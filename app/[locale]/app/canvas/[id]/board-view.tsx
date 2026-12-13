@@ -25,7 +25,7 @@ import { type Board, layout, MAIN_NODE, MAX_FORMAT_NODES, nodeClips, outputNode 
 import type { CanvasClip, CanvasOutput, MyChannel } from "@/lib/canvas-data";
 import { formatMultiplier } from "@/lib/scoring";
 import { generateAction, saveBoardAction } from "../actions";
-import { OutputCard } from "./output-card";
+import { OutputCard, type PackProduct } from "./output-card";
 
 /** The first line a version leads with, for its small node on the board. */
 function previewOf(c: CanvasContent): string {
@@ -37,6 +37,7 @@ function previewOf(c: CanvasContent): string {
     case "hooks":
       return c.hooks[0]?.line ?? "";
     case "brief":
+    case "video":
       return c.title;
     case "caption":
       return c.options[0]?.caption ?? "";
@@ -194,7 +195,8 @@ function OutputNode({ data }: NodeProps<Node<{ output: CanvasOutput; onOpen: () 
   );
 }
 
-const nodeTypes = { product: ProductNode, note: NoteNode, channel: ChannelNode, clip: ClipNode, format: FormatNodeView, output: OutputNode };
+// "version", not "output": React Flow draws its own box around a node of type "output".
+const nodeTypes = { product: ProductNode, note: NoteNode, channel: ChannelNode, clip: ClipNode, format: FormatNodeView, version: OutputNode };
 
 /**
  * The canvas as a board (React Flow): inputs on the left, format nodes in the middle, versions on the right. Drag a
@@ -203,7 +205,7 @@ const nodeTypes = { product: ProductNode, note: NoteNode, channel: ChannelNode, 
  */
 export function BoardView({
   canvasId,
-  productName,
+  product,
   note,
   clips,
   channel,
@@ -214,7 +216,7 @@ export function BoardView({
   perDay,
 }: {
   canvasId: string;
-  productName: string;
+  product: PackProduct;
   note: string;
   clips: CanvasClip[];
   channel: MyChannel | null;
@@ -268,7 +270,7 @@ export function BoardView({
   const nodes: Node[] = useMemo(() => {
     const at = (id: string) => positions[id] ?? { x: 0, y: 0 };
     return [
-      { id: "product", type: "product", position: at("product"), data: { name: productName, label: t("product") } },
+      { id: "product", type: "product", position: at("product"), data: { name: product.name, label: t("product") } },
       { id: "note", type: "note", position: at("note"), data: { note, label: t("note"), empty: t("board.noNote") } },
       ...(channel ? [{ id: "channel", type: "channel", position: at("channel"), data: { channel, label: t("myChannel"), on: useMyChannel } }] : []),
       ...clips.map((c) => ({ id: `clip-${c.id}`, type: "clip", position: at(`clip-${c.id}`), data: { clip: c } })),
@@ -290,10 +292,10 @@ export function BoardView({
       })),
       ...outputs
         .filter((o) => board.formats.some((f) => f.id === outputNode(board, o.id)))
-        .map((o) => ({ id: `out-${o.id}`, type: "output", position: at(`out-${o.id}`), data: { output: o, onOpen: () => setOpened(o) } })),
+        .map((o) => ({ id: `out-${o.id}`, type: "version", position: at(`out-${o.id}`), data: { output: o, onOpen: () => setOpened(o) } })),
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [positions, board, clips, outputs, channel, useMyChannel, note, productName, generating, formats]);
+  }, [positions, board, clips, outputs, channel, useMyChannel, note, product.name, generating, formats]);
 
   const edges: Edge[] = useMemo(() => {
     const line = { stroke: "var(--primary)", strokeWidth: 2 };
@@ -394,7 +396,7 @@ export function BoardView({
             <button type="button" onClick={() => setOpened(null)} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
               <X className="size-4" /> {t("close")}
             </button>
-            <OutputCard canvasId={canvasId} output={outputs.find((o) => o.id === opened.id) ?? opened} perDay={perDay} />
+            <OutputCard canvasId={canvasId} output={outputs.find((o) => o.id === opened.id) ?? opened} perDay={perDay} product={product} />
           </div>
         </div>
       )}
