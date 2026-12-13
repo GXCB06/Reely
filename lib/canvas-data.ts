@@ -9,6 +9,7 @@ import { type Goal, isGoal } from "@/lib/goals";
 import { usualScore, usualViewsExcluding } from "@/lib/scoring";
 import type { createClient } from "@/lib/supabase/server";
 import { firstSeconds, type Segment } from "@/lib/transcript";
+import { cut } from "@/lib/utils";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -225,10 +226,10 @@ export async function canvasRefs(supabase: Supabase, clips: CanvasClip[], lang: 
 
 /** A new canvas from an idea: its clips as references and the idea itself as the note. Null when it can't be saved. */
 export async function canvasFromIdea(supabase: Supabase, productId: string, idea: AuditIdea): Promise<string | null> {
-  const note = [idea.title, idea.hook, idea.angle].filter(Boolean).join("\n").slice(0, NOTE_MAX);
+  const note = cut([idea.title, idea.hook, idea.angle].filter(Boolean).join("\n"), NOTE_MAX);
   const { data } = await supabase
     .from("canvases")
-    .insert({ product_id: productId, title: idea.title.slice(0, 80), inputs: { clips: idea.videoIds.slice(0, MAX_CLIPS), note, link: null } })
+    .insert({ product_id: productId, title: cut(idea.title, 80), inputs: { clips: idea.videoIds.slice(0, MAX_CLIPS), note, link: null } })
     .select("id")
     .single();
   return (data?.id as string | undefined) ?? null;

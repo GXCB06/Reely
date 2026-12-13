@@ -2,6 +2,7 @@ import "server-only";
 import type { Platform } from "@/lib/adapters/types";
 import type { SimilarAccount } from "@/lib/search";
 import type { createClient } from "@/lib/supabase/server";
+import { cut } from "@/lib/utils";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -23,7 +24,7 @@ export type SuggestedAccount = {
 /** A caption's first line with text, without hashtags, max 90 characters: what the account posts about. */
 function captionLine(caption: string | null | undefined) {
   const line = (caption ?? "").split("\n").map((l) => l.replace(/#[^\s#]+/g, "").trim()).find(Boolean) ?? "";
-  return line ? (line.length > 90 ? `${line.slice(0, 89)}…` : line) : null;
+  return line ? (line.length > 90 ? `${cut(line, 89)}…` : line) : null;
 }
 
 const MAX_SUGGESTIONS = 12;

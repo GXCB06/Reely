@@ -38,12 +38,12 @@ export function TrackButton({
           if (refresh) router.refresh();
         })
       }
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+      className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
         tracked ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted"
       }`}
     >
-      {tracked ? <Check className="size-3.5" /> : <Radar className="size-3.5" />}
-      {tracked ? t("tracking") : t("trackHandle", { handle })}
+      {tracked ? <Check className="size-3.5 shrink-0" /> : <Radar className="size-3.5 shrink-0" />}
+      <span className="truncate">{tracked ? t("tracking") : t("trackHandle", { handle })}</span>
     </button>
   );
 }
