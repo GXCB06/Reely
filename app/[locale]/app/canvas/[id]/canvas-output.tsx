@@ -101,7 +101,7 @@ export function CanvasOutput({
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section id="versions" className="scroll-mt-6 space-y-3">
         <h2 className="font-heading text-lg font-bold">{t("versions")}</h2>
         {outputs.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noVersions")}</p>

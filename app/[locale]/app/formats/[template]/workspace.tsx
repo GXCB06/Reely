@@ -46,7 +46,8 @@ export function TemplateWorkspace({
         () => ({ ok: false as const, error: "failed" as const }),
       );
       if (!written.ok) toast.error(written.error === "limit" ? t("writeLimit", { n: perDay }) : t("writeFailed"));
-      router.push(`/app/canvas/${made.id}`);
+      // Straight to the script: on a phone it sits below the product, the template and the clips.
+      router.push(`/app/canvas/${made.id}${written.ok ? "#versions" : ""}`);
     });
   }
 
