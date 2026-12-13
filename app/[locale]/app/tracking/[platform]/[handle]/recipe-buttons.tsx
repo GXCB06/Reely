@@ -2,10 +2,21 @@
 
 import { LayoutTemplate, Loader2, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { makeRecipeAction, recipeIdeaToCanvasAction } from "../../actions";
+
+/**
+ * The section streams in after the page, so the browser looks for "#recipe" (the link on an account row) too early and
+ * stays where it was: go there once the section is in.
+ */
+export function ScrollToRecipe() {
+  useEffect(() => {
+    if (window.location.hash === "#recipe") document.getElementById("recipe")?.scrollIntoView();
+  }, []);
+  return null;
+}
 
 type Target = { platform: string; handle: string; productId: string };
 

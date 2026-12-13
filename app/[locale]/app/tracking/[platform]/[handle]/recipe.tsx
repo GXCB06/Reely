@@ -7,7 +7,7 @@ import { type CanvasClip, clipCards } from "@/lib/canvas-data";
 import { RECIPE_MIN_POSTS } from "@/lib/channel-recipe";
 import { getRecipe } from "@/lib/channel-recipe-data";
 import { createClient } from "@/lib/supabase/server";
-import { RecipeButton, RecipeIdeaToCanvas } from "./recipe-buttons";
+import { RecipeButton, RecipeIdeaToCanvas, ScrollToRecipe } from "./recipe-buttons";
 
 type Props = { platform: Platform; handle: string; productId: string | null; fetchedAt: string | null; posts: number };
 
@@ -42,6 +42,7 @@ export async function RecipeView({ platform, handle, products, product, stored, 
 
   return (
     <section id="recipe" className="scroll-mt-6 space-y-5 rounded-3xl border-2 border-primary/30 bg-primary/5 p-5">
+      <ScrollToRecipe />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-3xl">
           <h2 className="inline-flex items-center gap-1.5 font-heading text-lg font-bold">
